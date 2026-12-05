@@ -1,0 +1,14 @@
+[
+  { "id": 101, "numero": 101, "etage": 1, "nombreLits": 1, "standing": "VIP", "statut": "libre", "prixParNuit": 500 },
+  { "id": 102, "numero": 102, "etage": 1, "nombreLits": 2, "standing": "confort", "statut": "libre", "prixParNuit": 300 },
+  { "id": 103, "numero": 103, "etage": 1, "nombreLits": 3, "standing": "standard", "statut": "libre", "prixParNuit": 150 },
+  { "id": 201, "numero": 201, "etage": 2, "nombreLits": 1, "standing": "VIP", "statut": "occupee", "prixParNuit": 500 },
+  { "id": 202, "numero": 202, "etage": 2, "nombreLits": 2, "standing": "confort", "statut": "libre", "prixParNuit": 300 },
+  { "id": 203, "numero": 203, "etage": 2, "nombreLits": 3, "standing": "standard", "statut": "occupee", "prixParNuit": 150 },
+  { "id": 301, "numero": 301, "etage": 3, "nombreLits": 1, "standing": "VIP", "statut": "libre", "prixParNuit": 500 },
+  { "id": 302, "numero": 302, "etage": 3, "nombreLits": 2, "standing": "confort", "statut": "libre", "prixParNuit": 300 },
+  { "id": 303, "numero": 303, "etage": 3, "nombreLits": 3, "standing": "standard", "statut": "libre", "prixParNuit": 150 },
+  { "id": 401, "numero": 401, "etage": 4, "nombreLits": 1, "standing": "VIP", "statut": "libre", "prixParNuit": 500 },
+  { "id": 402, "numero": 402, "etage": 4, "nombreLits": 2, "standing": "confort", "statut": "occupee", "prixParNuit": 300 },
+  { "id": 403, "numero": 403, "etage": 4, "nombreLits": 3, "standing": "standard", "statut": "libre", "prixParNuit": 150 }
+]
