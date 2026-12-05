@@ -1,14 +1,17 @@
 [
   { "id": 1, "idPatient": 4, "idMedecin": 7, "dateDebut": "2026-01-10", "dateFin": "2026-01-15", "motif": "Operation appendicite", "numeroChambre": 102, "tarif": 2500, "statut": "terminee" },
-  { "id": 2, "idPatient": 8, "idMedecin": 1, "dateDebut": "2026-03-01", "dateFin": null, "motif": "Infarctus du myocarde", "numeroChambre": 201, "tarif": null, "statut": "en_cours" },
-  { "id": 3, "idPatient": 12, "idMedecin": 4, "dateDebut": "2026-04-03", "dateFin": null, "motif": "Pneumonie severe", "numeroChambre": 203, "tarif": null, "statut": "en_cours" },
+  { "id": 2, "idPatient": 8, "idMedecin": 1, "dateDebut": "2026-11-28", "dateFin": null, "motif": "Infarctus du myocarde", "numeroChambre": 201, "tarif": null, "statut": "en_cours" },
+  { "id": 3, "idPatient": 12, "idMedecin": 4, "dateDebut": "2026-12-02", "dateFin": null, "motif": "Pneumonie severe", "numeroChambre": 203, "tarif": null, "statut": "en_cours" },
   { "id": 4, "idPatient": 14, "idMedecin": 3, "dateDebut": "2026-02-20", "dateFin": "2026-02-25", "motif": "Brulures graves", "numeroChambre": 303, "tarif": 1800, "statut": "terminee" },
-  { "id": 5, "idPatient": 9, "idMedecin": 9, "dateDebut": "2026-05-05", "dateFin": null, "motif": "Accouchement prevu", "numeroChambre": 402, "tarif": null, "statut": "en_cours" },
-  { "id": 6, "idPatient": 1, "idMedecin": 1, "dateDebut": "2026-06-10", "dateFin": "2026-06-14", "motif": "Angine de poitrine instable", "numeroChambre": 101, "tarif": 3000, "statut": "terminee" },
-  { "id": 7, "idPatient": 18, "idMedecin": 11, "dateDebut": "2026-07-15", "dateFin": "2026-07-20", "motif": "AVC ischemique", "numeroChambre": 202, "tarif": 4500, "statut": "terminee" },
-  { "id": 8, "idPatient": 22, "idMedecin": 1, "dateDebut": "2026-08-01", "dateFin": "2026-08-07", "motif": "Insuffisance cardiaque decompensee", "numeroChambre": 301, "tarif": 3500, "statut": "terminee" },
-  { "id": 9, "idPatient": 6, "idMedecin": 7, "dateDebut": "2026-09-10", "dateFin": "2026-09-15", "motif": "Fracture du femur", "numeroChambre": 103, "tarif": 2800, "statut": "terminee" },
-  { "id": 10, "idPatient": 11, "idMedecin": 4, "dateDebut": "2026-10-05", "dateFin": "2026-10-09", "motif": "Crise d'asthme severe", "numeroChambre": 302, "tarif": 2000, "statut": "terminee" },
-  { "id": 11, "idPatient": 24, "idMedecin": 7, "dateDebut": "2026-11-01", "dateFin": null, "motif": "Hernie discale - chirurgie", "numeroChambre": 401, "tarif": null, "statut": "en_cours" },
-  { "id": 12, "idPatient": 19, "idMedecin": 11, "dateDebut": "2026-11-20", "dateFin": null, "motif": "Epilepsie - bilan", "numeroChambre": 403, "tarif": null, "statut": "en_cours" }
+  { "id": 5, "idPatient": 15, "idMedecin": 9, "dateDebut": "2026-12-04", "dateFin": null, "motif": "Accouchement", "numeroChambre": 402, "tarif": null, "statut": "en_cours" },
+  { "id": 6, "idPatient": 1, "idMedecin": 1, "dateDebut": "2026-03-10", "dateFin": "2026-03-14", "motif": "Angine de poitrine instable", "numeroChambre": 101, "tarif": 3000, "statut": "terminee" },
+  { "id": 7, "idPatient": 18, "idMedecin": 11, "dateDebut": "2026-04-15", "dateFin": "2026-04-20", "motif": "AVC ischemique", "numeroChambre": 102, "tarif": 4500, "statut": "terminee" },
+  { "id": 8, "idPatient": 22, "idMedecin": 1, "dateDebut": "2026-05-01", "dateFin": "2026-05-07", "motif": "Insuffisance cardiaque decompensee", "numeroChambre": 103, "tarif": 3500, "statut": "terminee" },
+  { "id": 9, "idPatient": 6, "idMedecin": 7, "dateDebut": "2026-06-10", "dateFin": "2026-06-15", "motif": "Fracture du femur", "numeroChambre": 202, "tarif": 2800, "statut": "terminee" },
+  { "id": 10, "idPatient": 11, "idMedecin": 4, "dateDebut": "2026-07-05", "dateFin": "2026-07-09", "motif": "Crise d'asthme severe", "numeroChambre": 301, "tarif": 2000, "statut": "terminee" },
+  { "id": 11, "idPatient": 24, "idMedecin": 7, "dateDebut": "2026-08-01", "dateFin": "2026-08-06", "motif": "Hernie discale - chirurgie", "numeroChambre": 302, "tarif": 3200, "statut": "terminee" },
+  { "id": 12, "idPatient": 19, "idMedecin": 11, "dateDebut": "2026-09-20", "dateFin": "2026-09-25", "motif": "Epilepsie - bilan", "numeroChambre": 401, "tarif": 2500, "statut": "terminee" },
+  { "id": 13, "idPatient": 2, "idMedecin": 4, "dateDebut": "2026-10-10", "dateFin": "2026-10-14", "motif": "Diabete - bilan complet", "numeroChambre": 403, "tarif": 1800, "statut": "terminee" },
+  { "id": 14, "idPatient": 21, "idMedecin": 1, "dateDebut": "2026-11-15", "dateFin": null, "motif": "Suivi cardiaque intensif", "numeroChambre": 401, "tarif": null, "statut": "en_cours" },
+  { "id": 15, "idPatient": 10, "idMedecin": 11, "dateDebut": "2026-12-01", "dateFin": null, "motif": "Migraine severe - observation", "numeroChambre": 403, "tarif": null, "statut": "en_cours" }
 ]
