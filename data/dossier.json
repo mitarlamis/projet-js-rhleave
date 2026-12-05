@@ -19,7 +19,7 @@
   { "id": 18, "idPatient": 18, "allergies": "Codeine", "maladiesChroniques": "Hypertension", "traitementEnCours": "Amlodipine", "mutuelle": "oui" },
   { "id": 19, "idPatient": 19, "allergies": "", "maladiesChroniques": "Epilepsie", "traitementEnCours": "Carbamazepine", "mutuelle": "oui" },
   { "id": 20, "idPatient": 20, "allergies": "", "maladiesChroniques": "", "traitementEnCours": "", "mutuelle": "non" },
-  { "id": 21, "idPatient": 21, "allergies": "", "maladiesChroniques": "", "traitementEnCours": "", "mutuelle": "oui" },
+  { "id": 21, "idPatient": 21, "allergies": "", "maladiesChroniques": "Hypertension arterielle", "traitementEnCours": "", "mutuelle": "oui" },
   { "id": 22, "idPatient": 22, "allergies": "Penicilline", "maladiesChroniques": "Insuffisance cardiaque", "traitementEnCours": "Digoxine", "mutuelle": "oui" },
   { "id": 23, "idPatient": 23, "allergies": "", "maladiesChroniques": "", "traitementEnCours": "", "mutuelle": "oui" },
   { "id": 24, "idPatient": 24, "allergies": "", "maladiesChroniques": "", "traitementEnCours": "", "mutuelle": "non" },

@@ -11,7 +11,7 @@
   { "id": 10, "idPatient": 11, "idMedecin": 4, "dateDebut": "2026-07-05", "dateFin": "2026-07-09", "motif": "Crise d'asthme severe", "numeroChambre": 301, "tarif": 2000, "statut": "terminee" },
   { "id": 11, "idPatient": 24, "idMedecin": 7, "dateDebut": "2026-08-01", "dateFin": "2026-08-06", "motif": "Hernie discale - chirurgie", "numeroChambre": 302, "tarif": 3200, "statut": "terminee" },
   { "id": 12, "idPatient": 19, "idMedecin": 11, "dateDebut": "2026-09-20", "dateFin": "2026-09-25", "motif": "Epilepsie - bilan", "numeroChambre": 401, "tarif": 2500, "statut": "terminee" },
-  { "id": 13, "idPatient": 2, "idMedecin": 4, "dateDebut": "2026-10-10", "dateFin": "2026-10-14", "motif": "Diabete - bilan complet", "numeroChambre": 403, "tarif": 1800, "statut": "terminee" },
+  { "id": 13, "idPatient": 2, "idMedecin": 4, "dateDebut": "2026-10-10", "dateFin": "2026-10-14", "motif": "Bilan de sante complet", "numeroChambre": 403, "tarif": 1800, "statut": "terminee" },
   { "id": 14, "idPatient": 21, "idMedecin": 1, "dateDebut": "2026-11-15", "dateFin": null, "motif": "Suivi cardiaque intensif", "numeroChambre": 401, "tarif": null, "statut": "en_cours" },
   { "id": 15, "idPatient": 10, "idMedecin": 11, "dateDebut": "2026-12-01", "dateFin": null, "motif": "Migraine severe - observation", "numeroChambre": 403, "tarif": null, "statut": "en_cours" }
 ]
