@@ -1,0 +1,627 @@
+/* ============================================
+   1. VARIABLES CSS (couleurs, espacements)
+   ============================================ */
+:root {
+    /* Couleurs principales - thème clair par défaut */
+    --primary-color: #2563eb;        /* Bleu principal */
+    --primary-hover: #1d4ed8;        /* Bleu plus foncé au survol */
+    --danger-color: #dc2626;         /* Rouge pour erreurs */
+    --success-color: #16a34a;        /* Vert pour succès */
+    --warning-color: #f59e0b;        /* Orange pour warnings */
+    
+    /* Couleurs de fond et texte */
+    --bg-color: #f3f4f6;            /* Fond gris clair */
+    --card-bg: #ffffff;             /* Fond blanc des cartes */
+    --text-color: #1f2937;          /* Texte principal */
+    --text-muted: #6b7280;          /* Texte secondaire */
+    --border-color: #d1d5db;        /* Bordures */
+    
+    /* Espacements */
+    --spacing-sm: 0.5rem;           /* 8px */
+    --spacing-md: 1rem;             /* 16px */
+    --spacing-lg: 1.5rem;           /* 24px */
+    --spacing-xl: 2rem;             /* 32px */
+    
+    /* Rayons de bordure */
+    --border-radius: 8px;
+    --border-radius-lg: 12px;
+    
+    /* Ombres */
+    --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.05);
+    --shadow-md: 0 4px 6px rgba(0, 0, 0, 0.1);
+    --shadow-lg: 0 10px 15px rgba(0, 0, 0, 0.1);
+}
+
+/* ============================================
+   2. RESET & BASE
+   ============================================ */
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;  /* Inclut padding et border dans la taille */
+}
+
+body {
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    background-color: var(--bg-color);
+    color: var(--text-color);
+    line-height: 1.6;
+    min-height: 100vh;
+}
+
+/* ============================================
+   3. PAGE DE CONNEXION (index.html)
+   ============================================ */
+main {
+    display: flex;
+    justify-content: center;  /* Centre horizontalement */
+    align-items: center;      /* Centre verticalement */
+    min-height: 100vh;
+    padding: var(--spacing-md);
+}
+
+.login-card {
+    background: var(--card-bg);
+    padding: var(--spacing-xl);
+    border-radius: var(--border-radius-lg);
+    box-shadow: var(--shadow-lg);
+    width: 100%;
+    max-width: 450px;  /* Largeur maximale */
+}
+
+/* Logo / Nom de l'app */
+.logo h1 {
+    text-align: center;
+    color: var(--primary-color);
+    font-size: 2rem;
+    margin-bottom: var(--spacing-sm);
+}
+
+/* Titre "Connexion" */
+.login-card h2 {
+    text-align: center;
+    color: var(--text-color);
+    margin-bottom: var(--spacing-lg);
+    font-size: 1.5rem;
+}
+
+/* ============================================
+   4. FORMULAIRE
+   ============================================ */
+.form-group {
+    margin-bottom: var(--spacing-md);
+}
+
+.form-group label {
+    display: block;
+    margin-bottom: var(--spacing-sm);
+    font-weight: 600;
+    color: var(--text-color);
+}
+
+.form-group input {
+    width: 100%;
+    padding: var(--spacing-sm) var(--spacing-md);
+    border: 2px solid var(--border-color);
+    border-radius: var(--border-radius);
+    font-size: 1rem;
+    transition: border-color 0.3s ease;
+}
+
+/* Quand l'input est focus (cliqué) */
+.form-group input:focus {
+    outline: none;
+    border-color: var(--primary-color);
+}
+
+/* Quand il y a une erreur */
+.form-group input.error {
+    border-color: var(--danger-color);
+}
+
+/* Messages d'erreur */
+.error-message {
+    display: block;
+    color: var(--danger-color);
+    font-size: 0.875rem;
+    margin-top: var(--spacing-sm);
+    min-height: 1.2em;  /* Garde l'espace même si vide */
+}
+
+.error-message.general {
+    text-align: center;
+    font-weight: 600;
+    margin: var(--spacing-md) 0;
+}
+
+/* ============================================
+   5. BOUTON SUBMIT
+   ============================================ */
+button[type="submit"] {
+    width: 100%;
+    padding: var(--spacing-md);
+    background-color: var(--primary-color);
+    color: white;
+    border: none;
+    border-radius: var(--border-radius);
+    font-size: 1rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background-color 0.3s ease;
+    margin-top: var(--spacing-md);
+}
+
+button[type="submit"]:hover {
+    background-color: var(--primary-hover);
+}
+
+button[type="submit"]:active {
+    transform: scale(0.98);  /* Petit effet de clic */
+}
+
+/* ============================================
+   6. SÉLECTEUR DE LANGUE
+   ============================================ */
+.language-selector {
+    margin-top: var(--spacing-lg);
+    padding-top: var(--spacing-md);
+    border-top: 1px solid var(--border-color);
+    text-align: center;
+}
+
+.language-selector label {
+    display: block;
+    margin-bottom: var(--spacing-sm);
+    font-weight: 600;
+    color: var(--text-muted);
+}
+
+.language-selector select {
+    padding: var(--spacing-sm) var(--spacing-md);
+    border: 2px solid var(--border-color);
+    border-radius: var(--border-radius);
+    font-size: 1rem;
+    cursor: pointer;
+    background-color: var(--card-bg);
+    color: var(--text-color);
+}
+
+.language-selector select:focus {
+    outline: none;
+    border-color: var(--primary-color);
+}
+
+/* ============================================
+   7. NAVBAR (pour les autres pages)
+   ============================================ */
+.navbar {
+    background-color: var(--card-bg);
+    padding: var(--spacing-md) var(--spacing-xl);
+    box-shadow: var(--shadow-sm);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+}
+
+.navbar-brand {
+    display: flex;
+    align-items: center;
+    gap: var(--spacing-md);
+}
+
+.navbar-brand h1 {
+    color: var(--primary-color);
+    font-size: 1.5rem;
+}
+
+.navbar-user {
+    display: flex;
+    align-items: center;
+    gap: var(--spacing-md);
+}
+
+.navbar-user span {
+    font-weight: 600;
+}
+
+.btn-logout {
+    padding: var(--spacing-sm) var(--spacing-md);
+    background-color: var(--danger-color);
+    color: white;
+    border: none;
+    border-radius: var(--border-radius);
+    cursor: pointer;
+    font-weight: 600;
+    transition: background-color 0.3s ease;
+}
+
+.btn-logout:hover {
+    background-color: #b91c1c;
+}
+
+/* ============================================
+   8. MENU LATÉRAL (SIDEBAR)
+   ============================================ */
+.sidebar {
+    position: fixed;
+    left: 0;
+    top: 0;
+    width: 250px;
+    height: 100vh;
+    background-color: var(--card-bg);
+    box-shadow: var(--shadow-md);
+    padding: var(--spacing-lg);
+    overflow-y: auto;
+}
+
+.sidebar ul {
+    list-style: none;
+    margin-top: var(--spacing-lg);
+}
+
+.sidebar li {
+    margin-bottom: var(--spacing-sm);
+}
+
+.sidebar a {
+    display: block;
+    padding: var(--spacing-md);
+    color: var(--text-color);
+    text-decoration: none;
+    border-radius: var(--border-radius);
+    transition: background-color 0.3s ease;
+}
+
+.sidebar a:hover,
+.sidebar a.active {
+    background-color: var(--primary-color);
+    color: white;
+}
+
+/* ============================================
+   9. CONTENU PRINCIPAL (après connexion)
+   ============================================ */
+.content {
+    margin-left: 250px;  /* Espace pour le sidebar */
+    padding: var(--spacing-xl);
+}
+
+/* ============================================
+   10. TABLEAUX (pour les listes CRUD)
+   ============================================ */
+.table-container {
+    background: var(--card-bg);
+    padding: var(--spacing-lg);
+    border-radius: var(--border-radius-lg);
+    box-shadow: var(--shadow-md);
+    overflow-x: auto;  /* Scroll horizontal si nécessaire */
+}
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+th, td {
+    padding: var(--spacing-md);
+    text-align: left;
+    border-bottom: 1px solid var(--border-color);
+}
+
+th {
+    background-color: var(--bg-color);
+    font-weight: 600;
+    cursor: pointer;  /* Pour le tri */
+}
+
+th:hover {
+    background-color: #e5e7eb;
+}
+
+tr:hover {
+    background-color: #f9fafb;
+}
+
+/* ============================================
+   11. BOUTONS D'ACTION (CRUD)
+   ============================================ */
+.btn {
+    padding: var(--spacing-sm) var(--spacing-md);
+    border: none;
+    border-radius: var(--border-radius);
+    cursor: pointer;
+    font-weight: 600;
+    transition: all 0.3s ease;
+    margin-right: var(--spacing-sm);
+}
+
+.btn-primary {
+    background-color: var(--primary-color);
+    color: white;
+}
+
+.btn-primary:hover {
+    background-color: var(--primary-hover);
+}
+
+.btn-danger {
+    background-color: var(--danger-color);
+    color: white;
+}
+
+.btn-danger:hover {
+    background-color: #b91c1c;
+}
+
+.btn-success {
+    background-color: var(--success-color);
+    color: white;
+}
+
+.btn-success:hover {
+    background-color: #15803d;
+}
+
+/* ============================================
+   12. CARTES KPI (Dashboard)
+   ============================================ */
+.kpi-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: var(--spacing-lg);
+    margin-bottom: var(--spacing-xl);
+}
+
+.kpi-card {
+    background: var(--card-bg);
+    padding: var(--spacing-lg);
+    border-radius: var(--border-radius-lg);
+    box-shadow: var(--shadow-md);
+    text-align: center;
+}
+
+.kpi-card h3 {
+    color: var(--text-muted);
+    font-size: 0.875rem;
+    margin-bottom: var(--spacing-sm);
+}
+
+.kpi-card .value {
+    font-size: 2rem;
+    font-weight: 700;
+    color: var(--primary-color);
+}
+
+/* ============================================
+   13. GRAPHIQUES (Dashboard)
+   ============================================ */
+.charts-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(400px, 1fr));
+    gap: var(--spacing-lg);
+}
+
+.chart-container {
+    background: var(--card-bg);
+    padding: var(--spacing-lg);
+    border-radius: var(--border-radius-lg);
+    box-shadow: var(--shadow-md);
+}
+
+.chart-container h3 {
+    margin-bottom: var(--spacing-md);
+    color: var(--text-color);
+}
+
+/* ============================================
+   14. MODAL (pour confirmation suppression)
+   ============================================ */
+.modal {
+    display: none;  /* Caché par défaut */
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background-color: rgba(0, 0, 0, 0.5);
+    justify-content: center;
+    align-items: center;
+    z-index: 1000;
+}
+
+.modal.active {
+    display: flex;  /* Affiché quand actif */
+}
+
+.modal-content {
+    background: var(--card-bg);
+    padding: var(--spacing-xl);
+    border-radius: var(--border-radius-lg);
+    max-width: 500px;
+    width: 90%;
+    box-shadow: var(--shadow-lg);
+}
+
+.modal-content h3 {
+    margin-bottom: var(--spacing-md);
+    color: var(--danger-color);
+}
+
+.modal-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: var(--spacing-md);
+    margin-top: var(--spacing-lg);
+}
+
+/* ============================================
+   15. PAGINATION
+   ============================================ */
+.pagination {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: var(--spacing-sm);
+    margin-top: var(--spacing-lg);
+}
+
+.pagination button {
+    padding: var(--spacing-sm) var(--spacing-md);
+    border: 1px solid var(--border-color);
+    background: var(--card-bg);
+    border-radius: var(--border-radius);
+    cursor: pointer;
+    transition: all 0.3s ease;
+}
+
+.pagination button:hover:not(:disabled) {
+    background-color: var(--primary-color);
+    color: white;
+}
+
+.pagination button:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+.pagination button.active {
+    background-color: var(--primary-color);
+    color: white;
+}
+
+/* ============================================
+   16. FILTRES & RECHERCHE
+   ============================================ */
+.filters-bar {
+    display: flex;
+    gap: var(--spacing-md);
+    margin-bottom: var(--spacing-lg);
+    flex-wrap: wrap;
+}
+
+.filters-bar input,
+.filters-bar select {
+    padding: var(--spacing-sm) var(--spacing-md);
+    border: 2px solid var(--border-color);
+    border-radius: var(--border-radius);
+    font-size: 1rem;
+}
+
+.search-bar {
+    flex: 1;
+    min-width: 200px;
+}
+
+/* ============================================
+   17. SUPPORT RTL (pour l'arabe)
+   ============================================ */
+html[dir="rtl"] {
+    direction: rtl;
+}
+
+html[dir="rtl"] .sidebar {
+    left: auto;
+    right: 0;
+}
+
+html[dir="rtl"] .content {
+    margin-left: 0;
+    margin-right: 250px;
+}
+
+html[dir="rtl"] th,
+html[dir="rtl"] td {
+    text-align: right;
+}
+
+html[dir="rtl"] .modal-actions {
+    flex-direction: row-reverse;
+}
+
+/* ============================================
+   18. RESPONSIVE (mobile)
+   ============================================ */
+@media (max-width: 768px) {
+    .sidebar {
+        transform: translateX(-100%);  /* Caché par défaut */
+        transition: transform 0.3s ease;
+    }
+    
+    html[dir="rtl"] .sidebar {
+        transform: translateX(100%);
+    }
+    
+    .sidebar.active {
+        transform: translateX(0);  /* Affiché */
+    }
+    
+    .content {
+        margin-left: 0;
+        padding: var(--spacing-md);
+    }
+    
+    html[dir="rtl"] .content {
+        margin-right: 0;
+    }
+    
+    .kpi-grid {
+        grid-template-columns: 1fr;
+    }
+    
+    .charts-grid {
+        grid-template-columns: 1fr;
+    }
+    
+    .filters-bar {
+        flex-direction: column;
+    }
+    
+    .navbar {
+        flex-direction: column;
+        gap: var(--spacing-md);
+    }
+}
+
+/* ============================================
+   19. DARK MODE (Bonus)
+   ============================================ */
+body.dark-mode {
+    --bg-color: #1f2937;
+    --card-bg: #374151;
+    --text-color: #f9fafb;
+    --text-muted: #9ca3af;
+    --border-color: #4b5563;
+}
+
+body.dark-mode th {
+    background-color: #4b5563;
+}
+
+body.dark-mode tr:hover {
+    background-color: #4b5563;
+}
+
+/* ============================================
+   20. ANIMATIONS
+   ============================================ */
+@keyframes fadeIn {
+    from {
+        opacity: 0;
+        transform: translateY(-10px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.login-card {
+    animation: fadeIn 0.5s ease;
+}
+
+.modal.active .modal-content {
+    animation: fadeIn 0.3s ease;
+}
