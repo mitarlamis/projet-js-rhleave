@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="fr" dir="ltr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title data-i18n="login.pageTitle">Connexion - Gestion RH</title>
+    <link rel="icon" href="assets/favicon.png" type="image/png">
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+    <main>
+        <!-- Login card -->
+        <section class="login-card" aria-labelledby="loginTitle">
+
+            <!-- Logo / App name -->
+            <div class="logo">
+                <h1 data-i18n="app.name">Gestion RH</h1>
+            </div>
+
+            <!-- Short title -->
+            <h2 id="loginTitle" data-i18n="login.title">Connexion</h2>
+
+            <!-- Login form -->
+            <form id="loginForm" novalidate>
+
+                <!-- Email field -->
+                <div class="form-group">
+                    <label for="email" data-i18n="login.email">Email</label>
+                    <input type="email" id="email" name="email"
+                           autocomplete="email"
+                           placeholder="admin@app.com"
+                           data-i18n-placeholder="login.emailPlaceholder"
+                           aria-describedby="emailError"
+                           aria-invalid="false"
+                           required>
+                    <small id="emailError" class="error-message"></small>
+                </div>
+
+                <!-- Password field -->
+                <div class="form-group">
+                    <label for="password" data-i18n="login.password">Mot de passe</label>
+                    <div class="password-wrapper">
+                        <input type="password" id="password" name="password"
+                               autocomplete="current-password"
+                               placeholder="••••••••"
+                               aria-describedby="passwordError"
+                               aria-invalid="false"
+                               required>
+                        <button type="button" id="togglePassword" class="toggle-password"
+                                aria-label="Afficher le mot de passe"
+                                data-i18n-aria-label="login.showPassword">
+                            Afficher
+                        </button>
+                    </div>
+                    <small id="passwordError" class="error-message"></small>
+                </div>
+
+                <!-- General error message -->
+                <small id="generalError" class="error-message general" role="alert"></small>
+
+                <!-- Submit button -->
+                <button type="submit" data-i18n="login.submit">Se connecter</button>
+
+            </form>
+
+            <!-- Demo accounts -->
+            <aside class="demo-accounts">
+                <p data-i18n="login.demoTitle">Comptes de démonstration</p>
+                <ul>
+                    <li>Admin : admin@app.com / admin123</li>
+                    <li>User : user@app.com / user123</li>
+                </ul>
+            </aside>
+
+            <!-- Language selector -->
+            <div class="language-selector">
+                <label for="langSelect" data-i18n="login.language">Langue</label>
+                <select id="langSelect">
+                    <option value="fr">Français</option>
+                    <option value="ar">العربية</option>
+                    <option value="en">English</option>
+                </select>
+            </div>
+
+        </section>
+    </main>
+
+    <script src="js/i18n.js"></script>
+    <script src="js/auth.js"></script>
+</body>
+</html>

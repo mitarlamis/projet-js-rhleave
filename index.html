@@ -1,61 +1,44 @@
 <!DOCTYPE html>
-<html lang="fr">
+<html lang="fr" dir="ltr">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Clinique - Connexion</title>
+    <title>Redirection - Gestion RH</title>
+    <link rel="icon" href="assets/favicon.png" type="image/png">
     <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
-
     <main>
-        <!-- Login card -->
-        <section class="login-card">
-            <!-- Logo / App name -->
-            <div class="logo">
-                <h1 data-i18n="app.name">Clinique</h1>
-            </div>
+        <p class="redirect-message">Redirection en cours...</p>
 
-            <!-- Short title -->
-            <h2 data-i18n="login.title">Connexion</h2>
-
-            <!-- Login form -->
-            <form id="loginForm" novalidate>
-
-                <!-- Email field -->
-                <div class="form-group">
-                    <label for="email" data-i18n="login.email">Email</label>
-                    <input type="email" id="email" name="email" required>
-                    <small id="emailError" class="error-message"></small>
-                </div>
-
-                <!-- Password field -->
-                <div class="form-group">
-                    <label for="password" data-i18n="login.password">Mot de passe</label>
-                    <input type="password" id="password" name="password" required>
-                    <small id="passwordError" class="error-message"></small>
-                </div>
-
-                <!-- General error message -->
-                <small id="generalError" class="error-message general"></small>
-
-                <!-- Submit button -->
-                <button type="submit" data-i18n="login.submit">Se connecter</button>
-
-            </form>
-
-            <!-- Language selector -->
-            <div class="language-selector">
-                <label for="langSelect" data-i18n="login.language">Langue</label>
-                <select id="langSelect">
-                    <option value="fr">Français</option>
-                    <option value="ar">العربية</option>
-                    <option value="en">English</option>
-                </select>
-            </div>
-
-        </section>
+        <!-- Point 3 : si JavaScript est désactivé, le lien ci-dessous s'affiche -->
+        <noscript>
+            <p class="redirect-message">
+                JavaScript est désactivé.
+                <a href="login.html">Cliquez ici pour accéder à la page de connexion</a>.
+            </p>
+        </noscript>
     </main>
-    <script src="js/auth.js"></script>
+
+    <script>
+        // index.html = un simple "agent de circulation" :
+        // il regarde s'il existe une session, puis redirige.
+
+        // Point 1 : on utilise location.replace() et NON location.href
+        // Pourquoi ? replace() REMPLACE l'entrée dans l'historique.
+        // Comme ça, le bouton "Retour" du navigateur ne renverra jamais
+        // sur index.html (qui repousserait l'utilisateur vers l'avant = boucle).
+
+        // Point 5 : la clé 'rh_session' doit être EXACTEMENT la même
+        // que celle utilisée dans auth.js (on la garde comme convention).
+        const session = localStorage.getItem('rh_session');
+
+        if (session) {
+            window.location.replace('dashboard.html');  // connecté -> tableau de bord
+        } else {
+            window.location.replace('login.html');      // pas connecté -> connexion
+        }
+    </script>
+
 </body>
 </html>
