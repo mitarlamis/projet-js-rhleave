@@ -1,0 +1,9 @@
+[
+  {"id": 1, "label": "Ressources Humaines"},
+  {"id": 2, "label": "Finance"},
+  {"id": 3, "label": "Technologie"},
+  {"id": 4, "label": "Marketing"},
+  {"id": 5, "label": "Commercial"},
+  {"id": 6, "label": "Production"},
+  {"id": 7, "label": "Logistique"}
+]
