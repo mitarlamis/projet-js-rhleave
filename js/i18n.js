@@ -1,7 +1,6 @@
 /*
    I18N.JS - Internationalisation (FR / AR / EN)
    ----------------------------------------------
-   Ce fichier gère les 3 langues de l'application.
 
    Points clés :
    - I18n.ready est une promesse : les pages font "await I18n.ready"
@@ -12,24 +11,12 @@
    - Les attributs lang/dir du <html> sont fixés AVANT le fetch pour éviter
      un flash de contenu dans la mauvaise direction (surtout pour l'arabe RTL).
 
-   Listes de valeurs (clés dans lang/*.json, sous lists.*) :
-     - gender      : F, M
-     - leaveStatus : pending, approved, rejected
-     - absenceType : sickness, unjustified, exit_permission, maternity
-     - position    : hr, director, support, accountant, developer, designer, marketing, sales
 
-   Exemples d'utilisation :
-     I18n.t("login.title")                         → "Connexion"
-     I18n.list("F", "gender")                      → "Femme"
-     I18n.list("pending", "leaveStatus")           → "En attente"
-     I18n.list("sickness", "absenceType")          → "Maladie"
 */
-window.I18n = (function () {
-
-    // Langues supportées (une seule définition, utilisée partout)
+I18n = (function () {
     const SUPPORTED_LANGS = ["fr", "ar", "en"];
 
-    // Langue courante (par défaut "fr")
+    // Langue par défaut "fr"
     let currentLang = "fr";
 
     // Objet qui contiendra toutes les traductions chargées
@@ -43,12 +30,12 @@ window.I18n = (function () {
 
     /*
        safeGetStorage(key) / safeSetStorage(key, value)
-       Wrappers autour de localStorage : en navigation privée stricte,
-       getItem/setItem peuvent lever une exception. On la capte silencieusement.
+       getters et setters des langues
     */
     function safeGetStorage(key) {
         try {
             return localStorage.getItem(key);
+            //localStorage.getItem(key) demande à localStorage de récupérer la valeur enregistrée sous le nom key 
         } catch (e) {
             console.warn("localStorage.getItem indisponible :", e);
             return null;
@@ -65,43 +52,45 @@ window.I18n = (function () {
 
     /*
        init()
-       Point d'entrée : appelé une seule fois au chargement de chaque page.
-       Idempotent : si déjà lancé, renvoie la promesse existante.
+       appelé une seule fois au chargement de chaque page.
+       si déjà lancé, renvoie la promesse existante.
        1. Lit la langue sauvegardée (ou "fr" par défaut).
-       2. Fixe lang/dir du <html> AVANT le fetch (évite le flash RTL).
+       2. Fixe lang/dir du <html> avant le fetch (évite le flash RTL).
        3. Charge le fichier JSON correspondant.
        4. En cas d'échec, repli sur "fr".
        5. Applique les traductions au DOM.
        6. Synchronise le sélecteur de langue (si présent).
     */
     function init() {
-        // Si déjà lancé, on renvoie la promesse existante (pas de double init)
+
+        // if readyPromise contient une promesse(init deja appelle)
         if (readyPromise) {
             return readyPromise;
         }
 
         readyPromise = (async () => {
-            // 1. Récupérer la langue sauvegardée, ou "fr" si absente/invalide
+
+            // Récupérer la langue sauvegardée ou "fr" si absente/invalide
             const saved = safeGetStorage(LANG_KEY);
             currentLang = (saved && SUPPORTED_LANGS.includes(saved)) ? saved : "fr";
 
-            // 2. Fixer lang/dir AVANT le fetch
+            //  Fixer lang/dir sur html
             setDocumentLang(currentLang);
 
-            // 3. Charger les traductions
+            // Charger les traductions
             const ok = await loadLanguage(currentLang);
 
             // 4. Si échec, repli sur "fr" (sauf si on était déjà sur "fr")
             if (!ok && currentLang !== "fr") {
-                console.warn(`Repli sur "fr" après échec de chargement de "${currentLang}"`);
+                console.warn(`Défini "fr" après échec de chargement de "${currentLang}"`);
                 setDocumentLang("fr");
                 await loadLanguage("fr");
             }
 
-            // 5. Appliquer les traductions au DOM
+            // Appliquer les traductions au DOM
             applyTranslations();
 
-            // 6. Synchroniser le sélecteur de langue (si présent sur la page)
+            // Synchroniser le sélecteur de langue 
             syncLanguageSelector();
         })();
 
@@ -110,7 +99,7 @@ window.I18n = (function () {
 
     /*
        setDocumentLang(lang)
-       Fixe lang et dir sur <html>. L'arabe passe en RTL.
+       Fixe lang et dir(sens direction) sur <html>. L'arabe passe en RTL.
     */
     function setDocumentLang(lang) {
         document.documentElement.lang = lang;
@@ -121,15 +110,15 @@ window.I18n = (function () {
        loadLanguage(lang)
        Charge le fichier lang/{lang}.json via fetch().
        Retourne true si succès, false si échec.
-       En cas de succès, met à jour currentLang et sauvegarde le choix.
-       En cas d'échec, les traductions précédentes sont conservées.
+       En cas de succès met à jour currentLang et sauvegarde le choix.
+       En cas d'échec les traductions précédentes sont conservées.
     */
     async function loadLanguage(lang) {
         try {
             const response = await fetch(`lang/${lang}.json`);
 
             if (!response.ok) {
-                throw new Error(`Fichier de langue introuvable : lang/${lang}.json (HTTP ${response.status})`);
+                throw new Error(`Fichier de langue introuvable : lang/${lang}.json `);
             }
 
             translations = await response.json();
@@ -138,24 +127,23 @@ window.I18n = (function () {
             // Sauvegarder le choix pour les prochaines pages
             safeSetStorage(LANG_KEY, lang);
 
-            return true; // succès
+            return true; 
 
         } catch (error) {
             console.error("Erreur de chargement de la langue :", error);
-            return false; // échec
+            return false; 
         }
     }
 
     /*
-       t(key)
-       Retourne la traduction associée à une clé (ex : "login.title").
-       Supporte les clés imbriquées : "lists.gender.F" → translations.lists.gender.F
+       translate(key)
+       Retourne la traduction associée à une clé .
        Si la clé n'existe pas ou si la valeur n'est pas une chaîne, retourne la clé elle-même.
     */
-    function t(key) {
+    function translate(key) {
         if (typeof key !== "string") return key;
 
-        // Découper la clé par "." pour naviguer dans l'objet
+        // Découper la clé par "." et renvoie un tableaupour naviguer dans l'objet
         const parts = key.split(".");
         let value = translations;
 
@@ -163,16 +151,14 @@ window.I18n = (function () {
             if (value && typeof value === "object" && part in value) {
                 value = value[part];
             } else {
-                // Clé introuvable : warn en dev, puis retour de la clé
-                console.warn(`[i18n] Clé manquante : "${key}"`);
+                console.warn(`Clé manquante : "${key}"`);
                 return key;
             }
         }
 
         // Si la valeur n'est pas une chaîne (ex : un objet), on retourne la clé
-        // pour éviter d'afficher "[object Object]" dans le DOM
         if (typeof value !== "string") {
-            console.warn(`[i18n] Valeur non-chaîne pour "${key}" :`, value);
+            console.warn(`Valeur non-chaîne pour "${key}" :`, value);
             return key;
         }
 
@@ -181,30 +167,24 @@ window.I18n = (function () {
 
     /*
        applyTranslations()
-       Parcours du DOM : remplace le contenu textuel de tous les éléments
-       marqués par des attributs data-i18n*.
-       Note : pour les boutons avec icône, mettre le texte dans un <span data-i18n>
+       remplace le contenu textuel de tous les éléments
+       pour les boutons avec icône, mettre le texte dans un <span data-i18n>
        à côté de l'icône, sinon textContent écrase l'icône.
     */
     function applyTranslations() {
-        // 1. Textes normaux (data-i18n)
+        // textes normaux (data-i18n)
         document.querySelectorAll("[data-i18n]").forEach(el => {
-            el.textContent = t(el.getAttribute("data-i18n"));
+            el.textContent = translate(el.getAttribute("data-i18n"));
         });
 
-        // 2. Placeholders des inputs (data-i18n-placeholder)
+        // placeholders des inputs (data-i18n-placeholder)
         document.querySelectorAll("[data-i18n-placeholder]").forEach(el => {
-            el.placeholder = t(el.getAttribute("data-i18n-placeholder"));
+            el.placeholder = translate(el.getAttribute("data-i18n-placeholder"));
         });
 
-        // 3. Aria-labels pour l'accessibilité (data-i18n-aria-label)
-        document.querySelectorAll("[data-i18n-aria-label]").forEach(el => {
-            el.setAttribute("aria-label", t(el.getAttribute("data-i18n-aria-label")));
-        });
-
-        // 4. Titres / tooltips (data-i18n-title)
+        // titres (data-i18n-title)
         document.querySelectorAll("[data-i18n-title]").forEach(el => {
-            el.title = t(el.getAttribute("data-i18n-title"));
+            el.title = translate(el.getAttribute("data-i18n-title"));
         });
     }
 
@@ -212,32 +192,29 @@ window.I18n = (function () {
        changeLanguage(lang)
        Appelée quand l'utilisateur change de langue via le sélecteur.
        Recharge les traductions, réapplique au DOM, puis émet un événement
-       "languageChanged" pour que les pages redessinent leur contenu généré en JS.
     */
     async function changeLanguage(lang) {
         if (!SUPPORTED_LANGS.includes(lang)) return;
 
-        // Fixer lang/dir immédiatement (avant le fetch) pour éviter le flash
+        // Fixer lang/dir sur html immédiatement (avant le fetch) 
         setDocumentLang(lang);
 
         const ok = await loadLanguage(lang);
 
-        // Si échec, repli sur "fr"
+        // Si échec -> "fr" par défaut
         if (!ok && lang !== "fr") {
-            console.warn(`Repli sur "fr" après échec de changement vers "${lang}"`);
+            console.warn(`"fr" après échec de changement vers "${lang}"`);
             setDocumentLang("fr");
             await loadLanguage("fr");
         }
 
-        // Réappliquer les traductions sur le DOM statique
+        // Réappliquer les traductions sur le DOM 
         applyTranslations();
         syncLanguageSelector();
 
-        // Prévenir les pages pour qu'elles redessinent leur contenu dynamique
-        // (tableaux, boutons, messages d'erreur, libellés de liste…)
-        document.dispatchEvent(new CustomEvent("languageChanged", {
-            detail: { lang: currentLang }
-        }));
+        //envoie un signal d'alerte nommé "languageChanged" (avec le code de la nouvelle langue) à toute la page
+        //pour que les autres fichiers js sachent qu'ils doivent redessiner leurs tableaux et textes dynamiques.
+        document.dispatchEvent(new CustomEvent("languageChanged", { detail: { lang: currentLang }}));
     }
 
     /*
@@ -254,33 +231,27 @@ window.I18n = (function () {
 
     /*
        getLang()
-       Retourne la langue courante (utile pour le code qui doit adapter son comportement).
+       Retourne la langue courante.
     */
     function getLang() {
         return currentLang;
     }
 
     /*
-       list(code, listName)
-       Helper pour traduire un code de liste.
-       Ex : I18n.list("F", "gender")            → "Femme"
-            I18n.list("pending", "leaveStatus") → "En attente"
-            I18n.list("sickness", "absenceType")→ "Maladie"
+        list(code, listName)
+        Retourne le libellé traduit d'un code stocké dans une liste fermée.
+        Exemple : list("F", "gender") lit la clé "lists.gender.F".
     */
     function list(code, listName) {
-        return t(`lists.${listName}.${code}`);
+        return translate(`lists.${listName}.${code}`);
     }
 
-    /*
-       Interface publique.
-       "ready" est un GETTER : sa valeur est recalculée à chaque lecture.
-       (Écrire "ready: readyPromise" copierait la valeur null du moment de la
-       création et ne serait jamais mise à jour.)
-    */
+   // return les fonctions publiques accessibles depuis l'extérieur.
     return {
         init,
         get ready() { return init(); },
-        t,
+        //getter appelle init()
+        translate,
         changeLanguage,
         getLang,
         list
@@ -292,18 +263,16 @@ window.I18n = (function () {
    Initialisation automatique :
    On attend que le DOM soit prêt, puis on lance I18n.init().
    Ensuite, on branche l'événement "change" sur le sélecteur de langue (s'il existe).
-
-   Les pages qui ont du contenu dynamique (tableaux CRUD, dashboard…) doivent faire :
-       await I18n.ready;
-       // puis construire leur contenu avec I18n.t(...)
-   Et s'abonner à "languageChanged" pour se redessiner quand l'utilisateur change de langue.
 */
+
 document.addEventListener("DOMContentLoaded", () => {
+//"DOMContentLoaded" attend que toute la structure HTML de la page soit chargée avant d'exécuter le code à l'intérieur.
     I18n.init().then(() => {
-        // Brancher le sélecteur de langue (présent sur login.html et dans la navbar)
+    //.then(() => { :  attend que I18n.init() ait complètement fini son travail avant d'exécuter la suite
         const langSelect = document.getElementById("langSelect");
         if (langSelect) {
             langSelect.addEventListener("change", (e) => {
+            //surveille le menu déroulant et déclenche la fonction dès que user sélectionne une nouvelle option
                 I18n.changeLanguage(e.target.value);
             });
         }
