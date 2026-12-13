@@ -67,11 +67,32 @@
       "non_justifie": "Non justifiée",
       "autorisation_sortie": "Autorisation de sortie",
       "maternite": "Maternité"
+    },
+    "employeePosition": {
+    "hr": "Ressources humaines",
+    "director": "Direction",
+    "support": "Support",
+    "accountant": "Comptabilité",
+    "developer": "Développement",
+    "designer": "Design",
+    "marketing": "Marketing",
+    "sales": "Commercial"
     }
   },
   "department": {
     "id": "N°",
     "label": "Libellé",
     "status": "Statut"
+  },
+  "employee": {
+    "id": "N°",
+    "department": "Département",
+    "lastName": "Nom",
+    "firstName": "Prénom",
+    "position": "Poste",
+    "phone": "Téléphone",
+    "email": "Email",
+    "cnie": "CNIE",
+    "gender": "Sexe"
   }
 }

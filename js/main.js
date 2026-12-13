@@ -94,7 +94,14 @@ document.addEventListener("DOMContentLoaded", async () => {
             CONFIG.columns.forEach((column) => {
                 const td = document.createElement("td");
                 const value = item[column.field];
-                td.textContent = column.list ? I18n.list(value, column.list) : value;
+                if (column.ref) {
+                    const linked = storage.getById(column.ref, value);
+                    td.textContent = linked ? linked.label : value;
+                } else if (column.list) {
+                    td.textContent = I18n.list(value, column.list);
+                } else {
+                    td.textContent = value;
+                }
                 row.appendChild(td);
             });
             tableBody.appendChild(row);

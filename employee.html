@@ -3,211 +3,66 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Employés - RH</title>
+    <title data-i18n="nav.department">Départements</title>
     <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
     <div class="app-layout">
 
-        <!-- ===== MENU LATÉRAL ===== -->
+        <!-- Menu latéral -->
         <aside class="sidebar" id="sidebar">
-            <div class="logo">
-                <h1>RH</h1>
-            </div>
             <nav>
                 <ul>
-                    <li><a href="index.html" data-i18n="menu.dashboard">Tableau de bord</a></li>
-                    <li><a href="department.html" data-i18n="menu.departments">Départements</a></li>
-                    <li><a href="employee.html" class="active" data-i18n="menu.employees">Employés</a></li>
-                    <li><a href="leave.html" data-i18n="menu.leaves">Congés</a></li>
-                    <li><a href="mission.html" data-i18n="menu.missions">Missions</a></li>
-                    <li><a href="absence.html" data-i18n="menu.absences">Absences</a></li>
+                    <li><a href="dashboard.html" data-i18n="nav.dashboard">Tableau de bord</a></li>
+                    <li><a href="department.html" data-i18n="nav.department">Départements</a></li>
+                    <li><a href="employee.html" class="active"data-i18n="nav.employee">Employés</a></li>
+                    <li><a href="leave.html" data-i18n="nav.leave">Congés</a></li>
+                    <li><a href="mission.html" data-i18n="nav.mission">Missions</a></li>
+                    <li><a href="absence.html" data-i18n="nav.absence">Absences</a></li>
                 </ul>
             </nav>
         </aside>
 
         <div class="content">
-
-            <!-- ===== NAVBAR ===== -->
+            <!-- Navbar -->
             <header class="navbar">
                 <div class="navbar-brand">
-                    <button type="button" class="btn btn-secondary menu-toggle" id="menu-toggle" aria-label="Menu">☰</button>
-                    <h1>RH</h1>
+                    <button type="button" class="btn btn-secondary menu-toggle" id="menuToggle">☰</button>
+                    <h1 data-i18n="app.name">Gestion RH</h1>
                 </div>
+
                 <div class="navbar-user">
-                    <span id="user-name"></span>
-                    <label for="language-select" class="visually-hidden" data-i18n="common.language">Langue</label>
-                    <select id="language-select">
+                    <span id="userName"></span>
+                    <label for="langSelect" data-i18n="login.language">Langue</label>
+                    <select id="langSelect">
                         <option value="fr">Français</option>
                         <option value="ar">العربية</option>
                         <option value="en">English</option>
                     </select>
-                    <button type="button" class="btn btn-secondary" id="reset-btn" data-i18n="common.reset">Réinitialiser</button>
-                    <button type="button" class="btn btn-danger" id="logout-btn" data-i18n="common.logout">Déconnexion</button>
+                    <button type="button" class="btn btn-secondary" id="resetBtn" data-i18n="common.reset">Réinitialiser</button>
+                    <button type="button" class="btn btn-danger" id="logoutBtn" data-i18n="nav.logout">Déconnexion</button>
                 </div>
             </header>
 
             <main>
-                <!-- ===== EN-TÊTE DE PAGE ===== -->
                 <div class="page-header">
-                    <h2 data-i18n="employee.title">Employés</h2>
-                    <div>
-                        <button type="button" class="btn btn-success" id="export-csv-btn" data-i18n="common.exportCsv">Exporter CSV</button>
-                        <button type="button" class="btn btn-primary" id="add-btn" data-i18n="employee.add">Ajouter un employé</button>
-                    </div>
+                    <h2 data-i18n="nav.employee">Employés</h2>
+                    <button type="button" class="btn btn-primary" id="addBtn" data-i18n="common.add">Ajouter</button>
                 </div>
 
-                <!-- ===== RECHERCHE ET FILTRES ===== -->
-                <div class="filters-bar">
-                    <input type="search" class="search-bar" id="search-input"
-                           placeholder="Rechercher..." data-i18n-placeholder="common.search"
-                           aria-label="Rechercher">
-
-                    <select id="filter-department" aria-label="Filtrer par département">
-                        <option value="" data-i18n="employee.filter.allDepartments">Tous les départements</option>
-                        <!-- Options générées en JavaScript depuis les départements -->
-                    </select>
-
-                    <select id="filter-position" aria-label="Filtrer par poste">
-                        <option value="" data-i18n="employee.filter.allPositions">Tous les postes</option>
-                        <!-- Options générées en JavaScript depuis la liste des postes -->
-                    </select>
-
-                    <select id="filter-gender" aria-label="Filtrer par sexe">
-                        <option value="" data-i18n="employee.filter.allGenders">Tous</option>
-                        <option value="F" data-i18n="list.gender.F">Femme</option>
-                        <option value="M" data-i18n="list.gender.M">Homme</option>
-                    </select>
-
-                    <select id="page-size" aria-label="Éléments par page">
-                        <option value="10">10</option>
-                        <option value="25">25</option>
-                        <option value="50">50</option>
-                    </select>
-                </div>
-
-                <!-- ===== TABLEAU ===== -->
                 <div class="table-container">
-                    <table id="data-table">
-                        <thead>
-                            <tr>
-                                <th data-sort="id" data-i18n="employee.field.id">ID</th>
-                                <th data-sort="lastName" data-i18n="employee.field.lastName">Nom</th>
-                                <th data-sort="firstName" data-i18n="employee.field.firstName">Prénom</th>
-                                <th data-sort="departmentId" data-i18n="employee.field.department">Département</th>
-                                <th data-sort="position" data-i18n="employee.field.position">Poste</th>
-                                <th data-sort="email" data-i18n="employee.field.email">Email</th>
-                                <th data-sort="phone" data-i18n="employee.field.phone">Téléphone</th>
-                                <th data-sort="gender" data-i18n="employee.field.gender">Sexe</th>
-                                <th data-i18n="common.actions">Actions</th>
-                            </tr>
-                        </thead>
-                        <tbody id="table-body">
-                            <!-- Lignes générées en JavaScript -->
-                        </tbody>
+                    <table>
+                        <thead id="tableHead"></thead>
+                        <tbody id="tableBody"></tbody>
                     </table>
-
-                    <p id="empty-message" class="error-message general" hidden data-i18n="common.noData">Aucune donnée</p>
-                </div>
-
-                <!-- ===== PAGINATION ===== -->
-                <div class="pagination" id="pagination">
-                    <!-- Boutons générés en JavaScript -->
                 </div>
             </main>
         </div>
     </div>
 
-    <!-- ===== MODAL : FORMULAIRE AJOUT / MODIFICATION ===== -->
-    <div class="modal" id="form-modal">
-        <div class="modal-content">
-            <h3 id="form-title" data-i18n="employee.add">Ajouter un employé</h3>
-
-            <form id="entity-form" novalidate>
-                <input type="hidden" id="id" name="id">
-
-                <div class="form-group">
-                    <label for="lastName" data-i18n="employee.field.lastName">Nom</label>
-                    <input type="text" id="lastName" name="lastName" required minlength="2">
-                    <span class="error-message" id="lastName-error"></span>
-                </div>
-
-                <div class="form-group">
-                    <label for="firstName" data-i18n="employee.field.firstName">Prénom</label>
-                    <input type="text" id="firstName" name="firstName" required minlength="2">
-                    <span class="error-message" id="firstName-error"></span>
-                </div>
-
-                <div class="form-group">
-                    <label for="departmentId" data-i18n="employee.field.department">Département</label>
-                    <select id="departmentId" name="departmentId" required>
-                        <option value="" data-i18n="common.choose">-- Choisir --</option>
-                        <!-- Options générées en JavaScript depuis les départements -->
-                    </select>
-                    <span class="error-message" id="departmentId-error"></span>
-                </div>
-
-                <div class="form-group">
-                    <label for="position" data-i18n="employee.field.position">Poste</label>
-                    <select id="position" name="position" required>
-                        <option value="" data-i18n="common.choose">-- Choisir --</option>
-                        <!-- Options générées en JavaScript depuis la liste des postes -->
-                    </select>
-                    <span class="error-message" id="position-error"></span>
-                </div>
-
-                <div class="form-group">
-                    <label for="phone" data-i18n="employee.field.phone">Téléphone</label>
-                    <input type="tel" id="phone" name="phone" required pattern="[0-9]{10}" maxlength="10" inputmode="numeric">
-                    <span class="error-message" id="phone-error"></span>
-                </div>
-
-                <div class="form-group">
-                    <label for="email" data-i18n="employee.field.email">Email</label>
-                    <input type="email" id="email" name="email" required>
-                    <span class="error-message" id="email-error"></span>
-                </div>
-
-                <div class="form-group">
-                    <label for="cnie" data-i18n="employee.field.cnie">CNIE</label>
-                    <input type="text" id="cnie" name="cnie" required pattern="[A-Za-z]{1,2}[0-9]{1,8}">
-                    <span class="error-message" id="cnie-error"></span>
-                </div>
-
-                <div class="form-group">
-                    <label for="gender" data-i18n="employee.field.gender">Sexe</label>
-                    <select id="gender" name="gender" required>
-                        <option value="" data-i18n="common.choose">-- Choisir --</option>
-                        <option value="F" data-i18n="list.gender.F">Femme</option>
-                        <option value="M" data-i18n="list.gender.M">Homme</option>
-                    </select>
-                    <span class="error-message" id="gender-error"></span>
-                </div>
-
-                <div class="modal-actions">
-                    <button type="button" class="btn btn-secondary" id="form-cancel-btn" data-i18n="common.cancel">Annuler</button>
-                    <button type="submit" class="btn btn-primary" id="form-submit-btn" data-i18n="common.save">Enregistrer</button>
-                </div>
-            </form>
-        </div>
-    </div>
-
-    <!-- ===== MODAL : CONFIRMATION DE SUPPRESSION ===== -->
-    <div class="modal" id="delete-modal">
-        <div class="modal-content">
-            <h3 data-i18n="common.deleteTitle">Confirmer la suppression</h3>
-            <p id="delete-message" data-i18n="employee.deleteMessage">Voulez-vous vraiment supprimer cet employé ?</p>
-            <div class="modal-actions">
-                <button type="button" class="btn btn-secondary" id="delete-cancel-btn" data-i18n="common.cancel">Annuler</button>
-                <button type="button" class="btn btn-danger" id="delete-confirm-btn" data-i18n="common.delete">Supprimer</button>
-            </div>
-        </div>
-    </div>
-
-    <script src="js/storage.js"></script>
     <script src="js/i18n.js"></script>
-    <script src="js/auth.js"></script>
-    <script src="js/crud.js"></script>
-    <script src="js/employee.js"></script>
+    <script src="js/storage.js"></script>
+    <script src="js/main.js"></script>
+    <script src="js/entities/employee.js"></script>
 </body>
 </html>
