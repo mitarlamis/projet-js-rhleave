@@ -30,15 +30,21 @@ document.addEventListener("DOMContentLoaded", () => {
     const sidebar = document.getElementById("sidebar");
     
     if (menuToggle && sidebar) {
-    // Ouvrir ou fermer au clic sur le bouton ☰
+    // Ouvrir ou fermer au clic sur le bouton 
         menuToggle.addEventListener("click", () => {
-            sidebar.classList.toggle("active");
+            if (window.innerWidth > 768) {
+                // Ordinateur : masque ou affiche le menu
+                document.body.classList.toggle("collapsed");
+            } else {
+                // Mobile : ouvre ou ferme le menu
+                sidebar.classList.toggle("active");
+            }
         });
-    // 2. Fermer automatiquement si on clique n'importe où ailleurs sur la page
-    document.addEventListener("click", (event) => {
-        if (!sidebar.contains(event.target) && !menuToggle.contains(event.target)) {
-            sidebar.classList.remove("active");
-        }
-    });
-}
+        // Fermer automatiquement si on clique n'importe où ailleurs sur la page
+        document.addEventListener("click", (event) => {
+            if (!sidebar.contains(event.target) && !menuToggle.contains(event.target)) {
+                sidebar.classList.remove("active");
+            }
+        });
+    }
 });

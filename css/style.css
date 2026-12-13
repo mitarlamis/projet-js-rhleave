@@ -356,10 +356,8 @@ body.redirect-page main {
     font-weight: 600;
 }
 
-/* Bouton burger : caché sur ordinateur
-   (.navbar devant, sinon .btn plus bas l'affiche quand même) */
 .navbar .menu-toggle {
-    display: none;
+    display: inline-flex;
     font-size: 1.25rem;
 }
 
@@ -882,5 +880,20 @@ body.dark-mode .demo-accounts li {
     to {
         opacity: 1;
         transform: translateY(0);
+    }
+}
+
+/* Menu masqué sur ordinateur */
+@media (min-width: 769px) {
+    body.collapsed .sidebar {
+        transform: translateX(-100%);
+    }
+    html[dir="rtl"] body.collapsed .sidebar {
+        transform: translateX(100%);
+    }
+    body.collapsed .content,
+    html[dir="rtl"] body.collapsed .content {
+        margin-left: 0;
+        margin-right: 0;
     }
 }
