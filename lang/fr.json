@@ -11,7 +11,11 @@
     "details": "Voir détails",
     "back": "Retour",
     "search": "Rechercher",
-    "loading": "Chargement en cours..."
+    "loading": "Chargement en cours...",
+    "reset": "Réinitialiser",
+    "resetConfirm": "Remettre les données de départ ? Tes modifications seront perdues.",
+    "resetDone": "Données réinitialisées",
+    "resetError": "La réinitialisation a échoué"
   },
   "login": {
     "pageTitle": "Connexion - Gestion RH",
