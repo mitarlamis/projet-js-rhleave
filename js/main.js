@@ -1,0 +1,44 @@
+document.addEventListener("DOMContentLoaded", () => {
+    // vérifier si une session existe
+    let session = null;
+    try {
+        session = JSON.parse(localStorage.getItem("rh_session"));
+    } catch (e) {
+        session = null;
+    }
+    if (!session) {
+        window.location.replace("login.html");
+        return;
+    }
+    const userName = document.getElementById("userName");
+    if (userName) {
+        userName.textContent = session.email;
+    }
+    const logoutBtn = document.getElementById("logoutBtn");
+    if (logoutBtn) {
+        logoutBtn.addEventListener("click", () => {
+            try {
+                localStorage.removeItem("rh_session");
+            } catch (e) {
+                console.error("Erreur lors de la suppression de la session :", e);
+            }
+            window.location.replace("login.html");
+        });
+    }
+    // Ouvrir et fermer le menu mobile
+    const menuToggle = document.getElementById("menuToggle");
+    const sidebar = document.getElementById("sidebar");
+    
+    if (menuToggle && sidebar) {
+    // Ouvrir ou fermer au clic sur le bouton ☰
+        menuToggle.addEventListener("click", () => {
+            sidebar.classList.toggle("active");
+        });
+    // 2. Fermer automatiquement si on clique n'importe où ailleurs sur la page
+    document.addEventListener("click", (event) => {
+        if (!sidebar.contains(event.target) && !menuToggle.contains(event.target)) {
+            sidebar.classList.remove("active");
+        }
+    });
+}
+});

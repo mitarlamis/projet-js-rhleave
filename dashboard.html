@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="fr" dir="ltr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title data-i18n="nav.dashboard">Tableau de bord</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+    <div class="app-layout">
+
+        <!-- Menu latéral -->
+        <aside class="sidebar" id="sidebar">
+            <nav>
+                <ul>
+                    <li><a href="dashboard.html" class="active" data-i18n="nav.dashboard">Tableau de bord</a></li>
+                    <li><a href="department.html" data-i18n="nav.department">Départements</a></li>
+                    <li><a href="employee.html" data-i18n="nav.employee">Employés</a></li>
+                    <li><a href="leave.html" data-i18n="nav.leave">Congés</a></li>
+                    <li><a href="mission.html" data-i18n="nav.mission">Missions</a></li>
+                    <li><a href="absence.html" data-i18n="nav.absence">Absences</a></li>
+                </ul>
+            </nav>
+        </aside>
+
+        <div class="content">
+            <!-- Navbar -->
+            <header class="navbar">
+                <div class="navbar-brand">
+                    <button type="button" class="btn btn-secondary menu-toggle" id="menuToggle">☰</button>
+                    <h1 data-i18n="app.name">Gestion RH</h1>
+                </div>
+
+                <div class="navbar-user">
+                    <span id="userName"></span>
+                    <label for="langSelect" data-i18n="login.language">Langue</label>
+                    <select id="langSelect">
+                        <option value="fr">Français</option>
+                        <option value="ar">العربية</option>
+                        <option value="en">English</option>
+                    </select>
+                    <button type="button" class="btn btn-danger" id="logoutBtn" data-i18n="nav.logout">Déconnexion</button>
+                </div>
+            </header>
+
+            <main>
+                <div class="page-header">
+                    <h2 data-i18n="nav.dashboard">Tableau de bord</h2>
+                </div>
+            </main>
+        </div>
+    </div>
+
+    <script src="js/i18n.js"></script>
+    <script src="js/main.js"></script>
+</body>
+</html>
