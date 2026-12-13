@@ -9,36 +9,26 @@
 </head>
 <body class="redirect-page">
     <main>
-        <p class="redirect-message">Redirection en cours...</p>
-
-        <!-- Point 3 : si JavaScript est désactivé, le lien ci-dessous s'affiche -->
+        <!-- Affiché seulement si JavaScript est désactivé -->
         <noscript>
             <p class="redirect-message">
                 JavaScript est désactivé.
-                <a href="login.html">Cliquez ici pour accéder à la page de connexion</a>.
+                <a href="login.html">Accéder à la page de connexion</a>.
             </p>
         </noscript>
     </main>
 
     <script>
-        // index.html = un simple "agent de circulation" :
-        // il regarde s'il existe une session, puis redirige.
-
-        // Point 1 : on utilise location.replace() et NON location.href
-        // Pourquoi ? replace() REMPLACE l'entrée dans l'historique.
-        // Comme ça, le bouton "Retour" du navigateur ne renverra jamais
-        // sur index.html (qui repousserait l'utilisateur vers l'avant = boucle).
-
-        // Point 5 : la clé 'rh_session' doit être EXACTEMENT la même
-        // que celle utilisée dans auth.js (on la garde comme convention).
-        const session = localStorage.getItem('rh_session');
-
-        if (session) {
-            window.location.replace('dashboard.html');  // connecté -> tableau de bord
-        } else {
-            window.location.replace('login.html');      // pas connecté -> connexion
+        // La clé 'rh_session' doit être la même que dans auth.js
+        let session = null;
+        try {
+            session = localStorage.getItem('rh_session');
+        } catch (e) {
+            console.warn('localStorage indisponible :', e);
         }
-    </script>
 
+        // replace() évite de revenir sur index.html avec le bouton Retour
+        window.location.replace(session ? 'dashboard.html' : 'login.html');
+    </script>
 </body>
 </html>

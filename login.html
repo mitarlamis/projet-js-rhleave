@@ -11,7 +11,7 @@
 
     <main>
         <!-- Login card -->
-        <section class="login-card" aria-labelledby="loginTitle">
+        <section class="login-card">
 
             <!-- Logo / App name -->
             <div class="logo">
@@ -19,7 +19,7 @@
             </div>
 
             <!-- Short title -->
-            <h2 id="loginTitle" data-i18n="login.title">Connexion</h2>
+            <h2 data-i18n="login.title">Connexion</h2>
 
             <!-- Login form -->
             <form id="loginForm" novalidate>
@@ -31,8 +31,6 @@
                            autocomplete="email"
                            placeholder="admin@app.com"
                            data-i18n-placeholder="login.emailPlaceholder"
-                           aria-describedby="emailError"
-                           aria-invalid="false"
                            required>
                     <small id="emailError" class="error-message"></small>
                 </div>
@@ -44,20 +42,15 @@
                         <input type="password" id="password" name="password"
                                autocomplete="current-password"
                                placeholder="••••••••"
-                               aria-describedby="passwordError"
-                               aria-invalid="false"
                                required>
                         <button type="button" id="togglePassword" class="toggle-password"
-                                aria-label="Afficher le mot de passe"
-                                data-i18n-aria-label="login.showPassword">
-                            Afficher
-                        </button>
+                                data-i18n="login.showPassword">Afficher</button>
                     </div>
                     <small id="passwordError" class="error-message"></small>
                 </div>
 
                 <!-- General error message -->
-                <small id="generalError" class="error-message general" role="alert"></small>
+                <small id="generalError" class="error-message general"></small>
 
                 <!-- Submit button -->
                 <button type="submit" data-i18n="login.submit">Se connecter</button>
