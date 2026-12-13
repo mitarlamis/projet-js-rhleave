@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="fr" dir="ltr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Départements - RH</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+    <div class="app-layout">
+
+        <!-- ===== MENU LATÉRAL ===== -->
+        <aside class="sidebar" id="sidebar">
+            <div class="logo">
+                <h1>RH</h1>
+            </div>
+            <nav>
+                <ul>
+                    <li><a href="index.html" data-i18n="menu.dashboard">Tableau de bord</a></li>
+                    <li><a href="department.html" class="active" data-i18n="menu.departments">Départements</a></li>
+                    <li><a href="employee.html" data-i18n="menu.employees">Employés</a></li>
+                    <li><a href="leave.html" data-i18n="menu.leaves">Congés</a></li>
+                    <li><a href="mission.html" data-i18n="menu.missions">Missions</a></li>
+                    <li><a href="absence.html" data-i18n="menu.absences">Absences</a></li>
+                </ul>
+            </nav>
+        </aside>
+
+        <div class="content">
+
+            <!-- ===== NAVBAR ===== -->
+            <header class="navbar">
+                <div class="navbar-brand">
+                    <button type="button" class="btn btn-secondary menu-toggle" id="menu-toggle" aria-label="Menu">☰</button>
+                    <h1>RH</h1>
+                </div>
+                <div class="navbar-user">
+                    <span id="user-name"></span>
+                    <label for="language-select" class="visually-hidden" data-i18n="common.language">Langue</label>
+                    <select id="language-select">
+                        <option value="fr">Français</option>
+                        <option value="ar">العربية</option>
+                        <option value="en">English</option>
+                    </select>
+                    <button type="button" class="btn btn-secondary" id="reset-btn" data-i18n="common.reset">Réinitialiser</button>
+                    <button type="button" class="btn btn-danger" id="logout-btn" data-i18n="common.logout">Déconnexion</button>
+                </div>
+            </header>
+
+            <main>
+                <!-- ===== EN-TÊTE DE PAGE ===== -->
+                <div class="page-header">
+                    <h2 data-i18n="department.title">Départements</h2>
+                    <div>
+                        <button type="button" class="btn btn-success" id="export-csv-btn" data-i18n="common.exportCsv">Exporter CSV</button>
+                        <button type="button" class="btn btn-primary" id="add-btn" data-i18n="department.add">Ajouter un département</button>
+                    </div>
+                </div>
+
+                <!-- ===== RECHERCHE ET FILTRES ===== -->
+                <div class="filters-bar">
+                    <input type="search" class="search-bar" id="search-input"
+                           placeholder="Rechercher..." data-i18n-placeholder="common.search"
+                           aria-label="Rechercher">
+
+                    <select id="filter-employees" aria-label="Filtrer par nombre d'employés">
+                        <option value="" data-i18n="department.filter.allEmployees">Tous</option>
+                        <option value="with" data-i18n="department.filter.withEmployees">Avec employés</option>
+                        <option value="without" data-i18n="department.filter.withoutEmployees">Sans employés</option>
+                    </select>
+
+                    <select id="filter-letter" aria-label="Filtrer par initiale">
+                        <option value="" data-i18n="department.filter.allLetters">Toutes les initiales</option>
+                    </select>
+
+                    <select id="page-size" aria-label="Éléments par page">
+                        <option value="10">10</option>
+                        <option value="25">25</option>
+                        <option value="50">50</option>
+                    </select>
+                </div>
+
+                <!-- ===== TABLEAU ===== -->
+                <div class="table-container">
+                    <table id="data-table">
+                        <thead>
+                            <tr>
+                                <th data-sort="id" data-i18n="department.field.id">ID</th>
+                                <th data-sort="name" data-i18n="department.field.name">Libellé</th>
+                                <th data-sort="employeeCount" data-i18n="department.field.employeeCount">Nombre d'employés</th>
+                                <th data-i18n="common.actions">Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="table-body">
+                            <!-- Lignes générées en JavaScript -->
+                        </tbody>
+                    </table>
+
+                    <p id="empty-message" class="error-message general" hidden data-i18n="common.noData">Aucune donnée</p>
+                </div>
+
+                <!-- ===== PAGINATION ===== -->
+                <div class="pagination" id="pagination">
+                    <!-- Boutons générés en JavaScript -->
+                </div>
+            </main>
+        </div>
+    </div>
+
+    <!-- ===== MODAL : FORMULAIRE AJOUT / MODIFICATION ===== -->
+    <div class="modal" id="form-modal">
+        <div class="modal-content">
+            <h3 id="form-title" data-i18n="department.add">Ajouter un département</h3>
+
+            <form id="entity-form" novalidate>
+                <input type="hidden" id="id" name="id">
+
+                <div class="form-group">
+                    <label for="name" data-i18n="department.field.name">Libellé</label>
+                    <input type="text" id="name" name="name" required minlength="2">
+                    <span class="error-message" id="name-error"></span>
+                </div>
+
+                <div class="modal-actions">
+                    <button type="button" class="btn btn-secondary" id="form-cancel-btn" data-i18n="common.cancel">Annuler</button>
+                    <button type="submit" class="btn btn-primary" id="form-submit-btn" data-i18n="common.save">Enregistrer</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- ===== MODAL : CONFIRMATION DE SUPPRESSION ===== -->
+    <div class="modal" id="delete-modal">
+        <div class="modal-content">
+            <h3 data-i18n="common.deleteTitle">Confirmer la suppression</h3>
+            <p id="delete-message" data-i18n="department.deleteMessage">Voulez-vous vraiment supprimer ce département ?</p>
+            <div class="modal-actions">
+                <button type="button" class="btn btn-secondary" id="delete-cancel-btn" data-i18n="common.cancel">Annuler</button>
+                <button type="button" class="btn btn-danger" id="delete-confirm-btn" data-i18n="common.delete">Supprimer</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="js/storage.js"></script>
+    <script src="js/i18n.js"></script>
+    <script src="js/auth.js"></script>
+    <script src="js/crud.js"></script>
+    <script src="js/department.js"></script>
+</body>
+</html>

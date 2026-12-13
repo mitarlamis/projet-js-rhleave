@@ -68,5 +68,10 @@
       "autorisation_sortie": "Autorisation de sortie",
       "maternite": "Maternité"
     }
+  },
+  "department": {
+    "id": "N°",
+    "label": "Libellé",
+    "status": "Statut"
   }
 }

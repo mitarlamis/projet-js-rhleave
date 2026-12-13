@@ -7,7 +7,7 @@
    resetData() efface les 5 clés puis recharge les fichiers JSON.
 
 */
-storage = (function () {
+const storage = (function () {
 
     // Préfixe commun à toutes nos clés localStorage .
     const KEY_PREFIX = "rh_";

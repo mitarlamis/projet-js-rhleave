@@ -1,9 +1,9 @@
 [
-  {"id": 1, "label": "Ressources Humaines"},
-  {"id": 2, "label": "Finance"},
-  {"id": 3, "label": "Technologie"},
-  {"id": 4, "label": "Marketing"},
-  {"id": 5, "label": "Commercial"},
-  {"id": 6, "label": "Production"},
-  {"id": 7, "label": "Logistique"}
+  {"id": 1, "label": "Ressources Humaines", "status": "actif"},
+  {"id": 2, "label": "Finance", "status": "actif"},
+  {"id": 3, "label": "Technologie", "status": "actif"},
+  {"id": 4, "label": "Marketing", "status": "inactif"},
+  {"id": 5, "label": "Commercial", "status": "actif"},
+  {"id": 6, "label": "Production", "status": "actif"},
+  {"id": 7, "label": "Logistique", "status": "inactif"}
 ]
