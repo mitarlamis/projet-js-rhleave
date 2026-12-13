@@ -1,0 +1,68 @@
+{
+  "app": {
+    "name": "Gestion RH"
+  },
+  "common": {
+    "add": "Ajouter",
+    "save": "Enregistrer",
+    "cancel": "Annuler",
+    "delete": "Supprimer",
+    "edit": "Modifier",
+    "details": "Voir détails",
+    "back": "Retour",
+    "search": "Rechercher",
+    "loading": "Chargement en cours..."
+  },
+  "login": {
+    "pageTitle": "Connexion - Gestion RH",
+    "title": "Connexion",
+    "email": "Email",
+    "emailPlaceholder": "admin@app.com",
+    "password": "Mot de passe",
+    "showPassword": "Afficher",
+    "hidePassword": "Masquer",
+    "submit": "Se connecter",
+    "demoTitle": "Comptes de démonstration",
+    "language": "Langue",
+    "emailRequired": "L'email est obligatoire",
+    "emailInvalid": "Le format de l'email est invalide",
+    "passwordRequired": "Le mot de passe est obligatoire",
+    "error": "Identifiants incorrects"
+  },
+  "nav": {
+    "dashboard": "Tableau de bord",
+    "department": "Départements",
+    "employee": "Employés",
+    "leave": "Congés",
+    "mission": "Missions",
+    "absence": "Absences",
+    "logout": "Déconnexion"
+  },
+  "lists": {
+    "gender": {
+      "F": "Femme",
+      "M": "Homme"
+    },
+    "departmentStatus": {
+      "actif": "Actif",
+      "inactif": "Inactif"
+    },
+    "leaveType": {
+      "annuel": "Congé annuel",
+      "maternite": "Congé de maternité",
+      "sans_solde": "Congé sans solde",
+      "exceptionnel": "Congé exceptionnel"
+    },
+    "leaveStatus": {
+      "en_attente": "En attente",
+      "approuvee": "Approuvée",
+      "refusee": "Refusée"
+    },
+    "absenceType": {
+      "maladie": "Maladie",
+      "non_justifie": "Non justifiée",
+      "autorisation_sortie": "Autorisation de sortie",
+      "maternite": "Maternité"
+    }
+  }
+}
