@@ -56,15 +56,6 @@ body {
     min-height: 100vh;
 }
 
-/* Texte lisible seulement par les lecteurs d'écran */
-.visually-hidden {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    overflow: hidden;
-    clip: rect(0, 0, 0, 0);
-    white-space: nowrap;
-}
 
 /* ============================================
    3. PAGE DE CONNEXION (login.html)
@@ -208,7 +199,7 @@ body.redirect-page main {
 }
 
 .password-wrapper input {
-    padding-right: 3rem; /* Espace pour le bouton toggle */
+    padding-right: 5.5rem; /* Espace pour le bouton toggle */
 }
 
 .toggle-password {
@@ -310,7 +301,7 @@ body.redirect-page main {
 }
 
 /* Sélecteur de langue dans la navbar */
-.navbar-user select {
+.navbar-user select,.language-selector select {
     padding: var(--spacing-sm);
     border: 1px solid var(--border-color);
     border-radius: var(--border-radius);
