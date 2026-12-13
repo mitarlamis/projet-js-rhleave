@@ -27,7 +27,7 @@
     "emailRequired": "L'email est obligatoire",
     "emailInvalid": "Le format de l'email est invalide",
     "passwordRequired": "Le mot de passe est obligatoire",
-    "error": "Identifiants incorrects"
+    "error": "Identifiants ou mot de passe incorrects"
   },
   "nav": {
     "dashboard": "Tableau de bord",
