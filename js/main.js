@@ -39,7 +39,7 @@ document.addEventListener("DOMContentLoaded", async () => {
             }
 
             const result = await storage.resetData();
-            renderTable(); // affiche les données rechargées
+            Tables(); // affiche les données rechargées
 
             if (result.ok) {
                 alert(I18n.translate("common.resetDone"));
@@ -86,6 +86,12 @@ document.addEventListener("DOMContentLoaded", async () => {
             th.textContent = I18n.translate(column.key);
             headRow.appendChild(th);
         });
+
+        // Ajouter la colonne Actions dans l'en-tête du tableau
+        const thActions = document.createElement("th");
+        thActions.textContent = I18n.translate("common.actions");
+        headRow.appendChild(thActions);
+
         tableHead.appendChild(headRow);
 
         // Lignes de données
@@ -103,10 +109,210 @@ document.addEventListener("DOMContentLoaded", async () => {
                     td.textContent = value;
                 }
                 row.appendChild(td);
-            });
+             });
+            // créer la cellule contenant les 3 boutons (Voir, Modifier, Supprimer)
+            const tdActions = document.createElement("td");
+            tdActions.className = "actions-cell";
+
+            // Bouton Voir
+            const viewBtn = document.createElement("button");
+            viewBtn.type = "button";
+            viewBtn.className = "btn btn-sm btn-secondary";
+            viewBtn.dataset.action = "view";
+            viewBtn.dataset.id = item.id;
+            viewBtn.textContent = I18n.translate("common.details");
+            tdActions.appendChild(viewBtn);
+
+            // Bouton Modifier
+            const editBtn = document.createElement("button");
+            editBtn.type = "button";
+            editBtn.className = "btn btn-sm btn-primary";
+            editBtn.dataset.action = "edit";
+            editBtn.dataset.id = item.id;
+            editBtn.textContent = I18n.translate("common.edit");
+            tdActions.appendChild(editBtn);
+
+            // Bouton Supprimer
+            const deleteBtn = document.createElement("button");
+            deleteBtn.type = "button";
+            deleteBtn.className = "btn btn-sm btn-danger";
+            deleteBtn.dataset.action = "delete";
+            deleteBtn.dataset.id = item.id;
+            deleteBtn.textContent = I18n.translate("common.delete");
+            tdActions.appendChild(deleteBtn);
+
+            // Ajouter la cellule des boutons à la fin de la ligne
+            row.appendChild(tdActions);
+
             tableBody.appendChild(row);
         });
+         
     }
+
+    //bouton Voir affiche l'élément sélectionné
+    function View(id) {
+        const item = storage.getById(CONFIG.entity, Number(id));
+        if (!item) return;
+        console.log("Voir :", item);
+    }
+
+    // bouton Modifier  récupère l'élément à modifier
+    function Edit(id) {
+        const item = storage.getById(CONFIG.entity, id);
+        if (item) openForm(item);
+    }
+
+    // bouton Supprimer  demande confirmation, supprime et recharge le tableau
+    function Delete(id) {
+        if (!confirm(I18n.translate("common.deleteConfirm"))) {
+            return;
+        }
+        storage.remove(CONFIG.entity, Number(id));
+        Tables();
+    }
+
+    // ecoute sur #tableBody  pour les 3 boutons
+    const tableBody = document.getElementById("tableBody");
+    if (tableBody) {
+        tableBody.addEventListener("click", (event) => {
+            const button = event.target.closest("button[data-action]");
+            if (!button) return;
+
+            const action = button.dataset.action;
+            const id = button.dataset.id;
+
+            if (action === "view") {
+                View(id);
+            } else if (action === "edit") {
+                Edit(id);
+            } else if (action === "delete") {
+                Delete(id);
+            }
+        });
+    }
+    
+    const modal = document.getElementById("formModal");
+    const form = document.getElementById("entityForm");
+    let editingId = null; // null = ajout, sinon modification
+
+    // form pour ajouter et modifier 
+    function openForm(item) {
+        if (!modal || !form || !CONFIG.fields) return; // page sans formulaire
+
+        // si item existe->modification sinon ajout
+        editingId = item ? item.id : null;
+        //prend lid si modification sinon null 
+        document.getElementById("formTitle").textContent = I18n.translate(item ? "common.edit" : "common.add");
+
+        const container = document.getElementById("formFields");
+        container.innerHTML = "";
+        //vide form
+
+        
+        CONFIG.fields.forEach((field) => {
+            //pour chaque champ dans config fields
+            const group = document.createElement("div");
+            group.className = "form-group";
+
+            const label = document.createElement("label");
+            label.htmlFor = field.field;
+            //Lier le <label> à l'id du champ (for="...")
+            label.textContent = I18n.translate(field.key);
+
+            let input;
+            if (field.type === "select") {
+                input = document.createElement("select");
+                input.appendChild(new Option(I18n.translate("common.choose"), ""));
+
+                if (field.ref) {
+                    // verifie si liste pointe vers une autre entite
+                    storage.getAll(field.ref).forEach((linked) => {
+                        input.appendChild(new Option(linked.label, linked.id));
+                    });
+                } else {
+                    // liste fixe definie
+                    field.options.forEach((code) => {
+                        input.appendChild(new Option(I18n.list(code, field.list), code));
+                    });
+                }
+            } else {
+                input = document.createElement("input");
+                input.type = field.type;
+            }
+            input.id = field.field; //définit l'attribut id du champ.
+            input.name = field.field;//définit l'attribut name du champ.
+
+            if (item) input.value = item[field.field]; // pré-remplissage
+
+            const error = document.createElement("small");
+            error.className = "error-message";
+            input.addEventListener("input", () => validateField(field, input, error));//à chaque modification de saisie
+
+            group.appendChild(label);
+            group.appendChild(input);
+            group.appendChild(error);
+            container.appendChild(group);
+        });
+
+        modal.classList.add("active");
+    }
+    function closeForm() {
+        modal.classList.remove("active");
+    }
+
+    // vérifie un champ
+    function validateField(field, input, error) {
+        const value = input.value.trim();
+        let message = "";
+
+        if (!value) {
+            message = I18n.translate("common.required");
+        } else if (field.min && value.length < field.min) {
+            message = I18n.translate("common.minLength").replace("{min}", field.min);
+            
+        }
+        else if (field.pattern && !field.pattern.test(value)) {
+            //verifie la validite des champs
+            message = I18n.translate(field.patternKey);
+        }
+
+        error.textContent = message;
+        input.classList.toggle("error", message !== "");
+        return message === "";
+    }
+
+    if (modal && form) {
+        //vérifie que la modale et le formulaire sont présents sur la page
+        document.getElementById("addBtn").addEventListener("click", () => openForm());
+        document.getElementById("cancelBtn").addEventListener("click", closeForm);
+
+        form.addEventListener("submit", (event) => {
+            event.preventDefault();
+            let isValid = true;
+            const data = {};
+
+            CONFIG.fields.forEach((field) => {
+                const input = form.elements[field.field];
+                //récupère l'élément HTML du champ via son name
+                if (!validateField(field, input, input.nextElementSibling)) isValid = false;
+                const value = input.value.trim();
+                data[field.field] = field.ref ? Number(value) : value;
+            });
+            if (!isValid) return;
+
+            const isNew = editingId === null;
+            const result = isNew? storage.add(CONFIG.entity, data) : storage.update(CONFIG.entity, editingId, data);
+
+            if (!result) {
+                alert(I18n.translate("common.saveError"));
+                return;
+            }
+            //verifie si sauvegarde echoue
+            closeForm();
+            Tables();
+            alert(I18n.translate(isNew ? "common.added" : "common.updated"));
+        });
+        }
 
     await storage.initData();
     await I18n.ready;
