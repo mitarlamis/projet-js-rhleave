@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title data-i18n="nav.department">Départements</title>
+    <title data-i18n="nav.employee">Employés</title>
     <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
@@ -15,7 +15,7 @@
                 <ul>
                     <li><a href="dashboard.html" data-i18n="nav.dashboard">Tableau de bord</a></li>
                     <li><a href="department.html" data-i18n="nav.department">Départements</a></li>
-                    <li><a href="employee.html" class="active"data-i18n="nav.employee">Employés</a></li>
+                    <li><a href="employee.html" class="active" data-i18n="nav.employee">Employés</a></li>
                     <li><a href="leave.html" data-i18n="nav.leave">Congés</a></li>
                     <li><a href="mission.html" data-i18n="nav.mission">Missions</a></li>
                     <li><a href="absence.html" data-i18n="nav.absence">Absences</a></li>
@@ -57,6 +57,20 @@
                     </table>
                 </div>
             </main>
+        </div>
+    </div>
+
+    <!-- Formulaire Ajouter / Modifier -->
+    <div class="modal" id="formModal">
+        <div class="modal-content">
+            <h3 id="formTitle">Ajouter</h3>
+            <form id="entityForm" novalidate>
+                <div id="formFields"></div>
+                <div class="modal-actions">
+                    <button type="button" class="btn btn-secondary" id="cancelBtn" data-i18n="common.cancel">Annuler</button>
+                    <button type="submit" class="btn btn-primary" data-i18n="common.save">Enregistrer</button>
+                </div>
+            </form>
         </div>
     </div>
 

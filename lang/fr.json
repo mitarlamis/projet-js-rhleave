@@ -12,10 +12,17 @@
     "back": "Retour",
     "search": "Rechercher",
     "loading": "Chargement en cours...",
+    "actions": "Actions",
     "reset": "Réinitialiser",
     "resetConfirm": "Remettre les données de départ ? Tes modifications seront perdues.",
     "resetDone": "Données réinitialisées",
-    "resetError": "La réinitialisation a échoué"
+    "resetError": "La réinitialisation a échoué",
+    "deleteConfirm": "Voulez-vous vraiment supprimer cet élément ?",
+    "required": "Ce champ est obligatoire",
+    "minLength": "Au moins {min} caractères",
+    "added": "Élément ajouté",
+    "updated": "Élément modifié",
+    "saveError": "L'enregistrement a échoué"
   },
   "login": {
     "pageTitle": "Connexion - Gestion RH",
