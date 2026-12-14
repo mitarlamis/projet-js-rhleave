@@ -70,6 +70,19 @@ document.addEventListener("DOMContentLoaded", async () => {
         });
     }
 
+    // Calcule et retourne le texte a affichér dans une cellule
+    function getCellText(item, column) {
+        const value = item[column.field];
+        if (column.ref) {
+            const linked = storage.getById(column.ref, value);
+            return linked ? linked.label : value;
+        } else if (column.list) {
+            return I18n.list(value, column.list);
+        } else {
+            return value;
+        }
+    }
+
     // Remplir le tableau à partir de la configuration de l'entité
     function Tables() {
         const tableHead = document.getElementById("tableHead");
@@ -94,22 +107,33 @@ document.addEventListener("DOMContentLoaded", async () => {
 
         tableHead.appendChild(headRow);
 
+
+        // Filtrer les données selon le texte tapé dans #searchInput
+        const searchInput = document.getElementById("searchInput");
+        const query = searchInput ? searchInput.value.trim().toLowerCase() : "";
+
+        const items = storage.getAll(CONFIG.entity).filter((item) => {
+        //.filter() garde uniquement les lignes correspondant à la recherche, si la barre est vide, tout s'affiche
+            if (!query) return true;
+            return CONFIG.columns.some((column) => {
+                //.some(...)vérifie si au moins une colonne de la ligne contient le texte recherché
+                const text = String(getCellText(item, column)).toLowerCase();
+                return text.includes(query);
+            });
+        });
+
         // Lignes de données
-        storage.getAll(CONFIG.entity).forEach((item) => {
+        items.forEach((item) => {
             const row = document.createElement("tr");
             CONFIG.columns.forEach((column) => {
                 const td = document.createElement("td");
-                const value = item[column.field];
-                if (column.ref) {
-                    const linked = storage.getById(column.ref, value);
-                    td.textContent = linked ? linked.label : value;
-                } else if (column.list) {
-                    td.textContent = I18n.list(value, column.list);
-                } else {
-                    td.textContent = value;
-                }
+                // [AJOUT A] Utilisation de getCellText
+                td.textContent = getCellText(item, column);
                 row.appendChild(td);
-             });
+            });
+
+
+
             // créer la cellule contenant les 3 boutons (Voir, Modifier, Supprimer)
             const tdActions = document.createElement("td");
             tdActions.className = "actions-cell";
@@ -173,8 +197,9 @@ document.addEventListener("DOMContentLoaded", async () => {
         if (!confirm(I18n.translate("common.deleteConfirm"))) {
             return;
         }
-        storage.remove(CONFIG.entity, Number(id));
+        if (!storage.remove(CONFIG.entity, Number(id))) return;
         Tables();
+        alert(I18n.translate("common.deleted"));
     }
 
     // ecoute sur #tableBody  pour les 3 boutons
@@ -197,6 +222,16 @@ document.addEventListener("DOMContentLoaded", async () => {
         });
     }
     
+    // Recherche avec debounce 
+    const searchInput = document.getElementById("searchInput");
+    let searchTimer;
+    if (searchInput) {
+        searchInput.addEventListener("input", () => {
+            clearTimeout(searchTimer);
+            searchTimer = setTimeout(Tables, 300);//attend 300ms apres saisie
+        });
+    }
+
     const modal = document.getElementById("formModal");
     const form = document.getElementById("entityForm");
     let editingId = null; // null = ajout, sinon modification
