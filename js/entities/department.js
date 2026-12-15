@@ -13,5 +13,13 @@ const CONFIG = {
     { field: "status", key: "department.status", type: "select",
       list: "departmentStatus", options: ["actif", "inactif"] }
     //pour form
-]
+    ],
+    filters: [
+        { field: "status", key: "department.status", list: "departmentStatus",
+        options: ["actif", "inactif"] },
+        { id: "hasEmployees", key: "department.hasEmployees",
+        options: ["yes", "no"], list: "yesNo",
+        test: (item, value) =>
+            (storage.getAll("employee").some(e => e.idDepartment === item.id)) === (value === "yes") }
+    ]
 };

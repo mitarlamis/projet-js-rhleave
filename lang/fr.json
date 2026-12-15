@@ -28,7 +28,8 @@
     "invalidCnie": "CNIE invalide (ex. AB123456)",
     "deleted": "Élément supprimé",
     "confirmTitle": "Confirmation",
-    "confirm": "Confirmer"
+    "confirm": "Confirmer",
+    "allFilter": "Tous"
   },
   "login": {
     "pageTitle": "Connexion - Gestion RH",
@@ -82,20 +83,25 @@
       "maternite": "Maternité"
     },
     "employeePosition": {
-    "hr": "Ressources humaines",
-    "director": "Direction",
-    "support": "Support",
-    "accountant": "Comptabilité",
-    "developer": "Développement",
-    "designer": "Design",
-    "marketing": "Marketing",
-    "sales": "Commercial"
+      "hr": "Ressources humaines",
+      "director": "Direction",
+      "support": "Support",
+      "accountant": "Comptabilité",
+      "developer": "Développement",
+      "designer": "Design",
+      "marketing": "Marketing",
+      "sales": "Commercial"
+    },
+    "yesNo": { 
+      "yes": "Oui",
+      "no": "Non" 
     }
   },
   "department": {
     "id": "N°",
     "label": "Libellé",
-    "status": "Statut"
+    "status": "Statut",
+    "hasEmployees": "Avec employés"
   },
   "employee": {
     "id": "N°",

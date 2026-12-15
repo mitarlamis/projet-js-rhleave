@@ -28,5 +28,11 @@ const CONFIG = {
           pattern: /^[A-Za-z]{1,2}\d{5,6}$/, patternKey: "common.invalidCnie" },
         { field: "gender", key: "employee.gender", type: "select", list: "gender",
           options: ["F", "M"] }
-    ]
+    ],
+    filters: [
+      { field: "idDepartment", key: "employee.department", ref: "department" },
+      { field: "position", key: "employee.position", list: "employeePosition",
+        options: ["hr", "director", "support", "accountant", "developer", "designer", "marketing", "sales"] },
+      { field: "gender", key: "employee.gender", list: "gender", options: ["F", "M"] }
+  ]
 };

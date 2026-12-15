@@ -66,18 +66,10 @@ document.addEventListener("DOMContentLoaded", async () => {
     const resetBtn = document.getElementById("resetBtn");
     if (resetBtn) {
         resetBtn.addEventListener("click", async () => {
-            if (!confirm(I18n.translate("common.resetConfirm"))) {
-                return;
-            }
-
+            if (!(await askConfirm("common.resetConfirm"))) return;
             const result = await storage.resetData();
-            Tables(); // affiche les données rechargées
-
-            if (result.ok) {
-                alert(I18n.translate("common.resetDone"));
-            } else {
-                alert(I18n.translate("common.resetError"));
-            }
+            Tables();
+            showMessage(result.ok ? "common.resetDone" : "common.resetError", !result.ok);
         });
     }
 
@@ -115,6 +107,38 @@ document.addEventListener("DOMContentLoaded", async () => {
         }
     }
 
+    // Construit les listes déroulantes de filtre dans #filtersBar
+    function buildFilters() {
+        const filtre = document.getElementById("filtersBar");
+        if (!filtre || !CONFIG.filters) return;
+
+        // Supprime les anciens selects avant de recréer 
+        filtre.querySelectorAll("select").forEach((s) => s.remove());
+
+        //Parcourt chaque filtre configuré en récupérant sa position
+        CONFIG.filters.forEach((filter, index) => {
+            const select = document.createElement("select");
+            select.dataset.index = index;
+            select.appendChild(new Option(
+                I18n.translate(filter.key) + " : " + I18n.translate("common.allFilter"), ""
+            ));
+
+            if (filter.ref) {
+                storage.getAll(filter.ref).forEach((linked) => {
+                    select.appendChild(new Option(linked.label, linked.id));
+                });
+            } else {
+                filter.options.forEach((code) => {
+                    select.appendChild(new Option(I18n.list(code, filter.list), code));
+                });
+            }
+
+            select.addEventListener("change", Tables);
+            filtre.appendChild(select);
+        });
+
+    }
+
     // Remplir le tableau à partir de la configuration de l'entité
     function Tables() {
         const tableHead = document.getElementById("tableHead");
@@ -143,9 +167,20 @@ document.addEventListener("DOMContentLoaded", async () => {
         // Filtrer les données selon le texte tapé dans #searchInput
         const searchInput = document.getElementById("searchInput");
         const query = searchInput ? searchInput.value.trim().toLowerCase() : "";
-
+        const activeFilters = [...document.querySelectorAll("#filtersBar select")].filter((s) => s.value !== "");
+        
         const items = storage.getAll(CONFIG.entity).filter((item) => {
-        //.filter() garde uniquement les lignes correspondant à la recherche, si la barre est vide, tout s'affiche
+            //.filter() garde uniquement les lignes correspondant à la recherche, si la barre est vide, tout s'affiche
+            const matchFilters = activeFilters.every((select) => {
+                const filter = CONFIG.filters[select.dataset.index];
+                if (filter.test) {
+                    return filter.test(item, select.value);
+                }
+                return String(item[filter.field]) === select.value;
+            });
+            if (!matchFilters) return false;
+
+            // Vérifie le texte de recherche (#searchInput)
             if (!query) return true;
             return CONFIG.columns.some((column) => {
                 //.some(...)vérifie si au moins une colonne de la ligne contient le texte recherché
@@ -211,27 +246,65 @@ document.addEventListener("DOMContentLoaded", async () => {
          
     }
 
-    //bouton Voir affiche l'élément sélectionné
+    //bouton Voir : affiche l'élément sélectionné seul, sous forme de fiche
     function View(id) {
         const item = storage.getById(CONFIG.entity, Number(id));
         if (!item) return;
-        console.log("Voir :", item);
+
+        const box = document.getElementById("detailModal");
+        const title = document.getElementById("detailTitle");
+        const body = document.getElementById("detailBody");
+        if (!box || !title || !body) return; // page sans fiche détail
+
+        // Titre : le libellé du département ou le nom complet de l'employé
+        const fullName = [item.firstName, item.lastName].filter(Boolean).join(" ");
+        title.textContent = item.label || fullName || I18n.translate("common.details");
+
+        // Une information par ligne : le libellé, puis sa valeur en dessous
+        body.innerHTML = "";
+        CONFIG.columns.forEach((column) => {
+            const row = document.createElement("div");
+            row.className = "detail-row";
+
+            const label = document.createElement("span");
+            label.className = "detail-label";
+            label.textContent = I18n.translate(column.key);
+
+            const value = document.createElement("span");
+            value.className = "detail-value";
+            // getCellText traduit les listes et remplace les ref par leur libellé
+            value.textContent = getCellText(item, column);
+
+            row.appendChild(label);
+            row.appendChild(value);
+            body.appendChild(row);
+        });
+
+        body.scrollTop = 0; // la fiche s'ouvre toujours en haut
+        box.classList.add("active");
+        
     }
+    // Fermer la fiche détail 
+    const detailClose = document.getElementById("detailClose");
+    if (detailClose) {
+        detailClose.addEventListener("click", () => {
+            document.getElementById("detailModal").classList.remove("active");
+        });
+    }
+
 
     // bouton Modifier  récupère l'élément à modifier
     function Edit(id) {
-        const item = storage.getById(CONFIG.entity, id);
+        const item = storage.getById(CONFIG.entity, Number(id));
         if (item) openForm(item);
     }
 
     // bouton Supprimer  demande confirmation, supprime et recharge le tableau
-    function Delete(id) {
-        if (!confirm(I18n.translate("common.deleteConfirm"))) {
-            return;
-        }
+    async function Delete(id) {
+        if (!(await askConfirm("common.deleteConfirm"))) return;
         if (!storage.remove(CONFIG.entity, Number(id))) return;
         Tables();
-        alert(I18n.translate("common.deleted"));
+        showMessage("common.deleted");
     }
 
     // ecoute sur #tableBody  pour les 3 boutons
@@ -377,13 +450,13 @@ document.addEventListener("DOMContentLoaded", async () => {
             const result = isNew? storage.add(CONFIG.entity, data) : storage.update(CONFIG.entity, editingId, data);
 
             if (!result) {
-                alert(I18n.translate("common.saveError"));
+                showMessage("common.saveError", true);
                 return;
             }
-            //verifie si sauvegarde echoue
             closeForm();
             Tables();
-            alert(I18n.translate(isNew ? "common.added" : "common.updated"));
+            showMessage(isNew ? "common.added" : "common.updated");
+            //verifie si sauvegarde echoue
         });
         }
 
@@ -391,7 +464,11 @@ document.addEventListener("DOMContentLoaded", async () => {
     await I18n.ready;
 
     if (typeof CONFIG !== "undefined") {
+        buildFilters();
         Tables();
-        document.addEventListener("languageChanged", Tables);
+        document.addEventListener("languageChanged", () => {
+            buildFilters();
+            Tables();
+        });
     }
 });

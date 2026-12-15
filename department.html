@@ -21,6 +21,12 @@
                     <li><a href="absence.html" data-i18n="nav.absence">Absences</a></li>
                 </ul>
             </nav>
+
+            <!-- Utilisateur connecté + déconnexion -->
+            <div class="sidebar-user">
+                <span id="userName"></span>
+                <button type="button" class="btn btn-danger" id="logoutBtn" data-i18n="nav.logout">Déconnexion</button>
+            </div>
         </aside>
 
         <div class="content">
@@ -34,14 +40,12 @@
                 </div>
 
                 <div class="navbar-user">
-                    <span id="userName"></span>
                     <select id="langSelect">
                         <option value="fr">Français</option>
                         <option value="ar">العربية</option>
                         <option value="en">English</option>
                     </select>
                     <button type="button" class="btn btn-secondary" id="resetBtn" data-i18n="common.reset">Réinitialiser</button>
-                    <button type="button" class="btn btn-danger" id="logoutBtn" data-i18n="nav.logout">Déconnexion</button>
                 </div>
             </header>
 
@@ -50,8 +54,8 @@
                     <h2 data-i18n="nav.department">Départements</h2>
                     <button type="button" class="btn btn-primary" id="addBtn" data-i18n="common.add">Ajouter</button>
                 </div>
-                <div class="filters-bar">
-                    <input type="search" id="searchInput" class="search-bar" placeholder="Rechercher" data-i18n-placeholder="common.search">
+                <div class="filters-bar" id="filtersBar"> 
+                    <input type="search" id="searchInput" class="search-bar"placeholder="Rechercher" data-i18n-placeholder="common.search">
                 </div>
                 <div class="table-container">
                     <table>
@@ -86,6 +90,17 @@
             <div class="modal-actions">
                 <button type="button" class="btn btn-secondary" id="confirmNo" data-i18n="common.cancel">Annuler</button>
                 <button type="button" class="btn btn-danger" id="confirmYes" data-i18n="common.confirm">Confirmer</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal Détails -->
+    <div class="modal" id="detailModal">
+        <div class="modal-content">
+            <h3 id="detailTitle">Détails</h3>
+            <div class="detail-card" id="detailBody"></div>
+            <div class="modal-actions">
+                <button type="button" class="btn btn-secondary" id="detailClose" data-i18n="common.back">Retour</button>
             </div>
         </div>
     </div>

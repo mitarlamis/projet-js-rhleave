@@ -21,6 +21,12 @@
                     <li><a href="absence.html" data-i18n="nav.absence">Absences</a></li>
                 </ul>
             </nav>
+
+            <!-- Utilisateur connecté + déconnexion -->
+            <div class="sidebar-user">
+                <span id="userName"></span>
+                <button type="button" class="btn btn-danger" id="logoutBtn" data-i18n="nav.logout">Déconnexion</button>
+            </div>
         </aside>
 
         <div class="content">
@@ -28,23 +34,18 @@
             <header class="navbar">
                 <div class="navbar-brand">
                     <button type="button" class="btn btn-secondary menu-toggle" id="menuToggle">☰</button>
-                    
                     <a href="dashboard.html" class="navbar-logo">
                         <img src="assets/logo_groupe.png" alt="Logo Gestion RH" class="navbar-logo-img">
                     </a>
-    
-            
                 </div>
 
                 <div class="navbar-user">
-                    <span id="userName"></span>
                     <select id="langSelect">
                         <option value="fr">Français</option>
                         <option value="ar">العربية</option>
                         <option value="en">English</option>
                     </select>
                     <button type="button" class="btn btn-secondary" id="resetBtn" data-i18n="common.reset">Réinitialiser</button>
-                    <button type="button" class="btn btn-danger" id="logoutBtn" data-i18n="nav.logout">Déconnexion</button>
                 </div>
             </header>
 
