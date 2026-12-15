@@ -10,6 +10,38 @@ document.addEventListener("DOMContentLoaded", async () => {
         window.location.replace("login.html");
         return;
     }
+    // message de confirmation affiché dans la page 
+    let messageTimer; //mémorise le minuteur pour pouvoir l'annuler
+
+    function showMessage(key, isError = false) { // key = clé de traduction, isError = true pour un message rouge
+        const message = document.getElementById("message"); 
+        if (!message) return; 
+        message.textContent = I18n.translate(key); // écrit le texte traduit
+        message.classList.toggle("error", isError); // ajoute la classe error
+        message.classList.add("visible"); // affiche le message
+        clearTimeout(messageTimer); // annule l'ancien minuteur
+        messageTimer = setTimeout(() => message.classList.remove("visible"), 3000); // affiche le message après 3 secondes
+    } 
+
+
+    // Renvoie une Promise : true si "Confirmer", false si "Annuler"
+    function askConfirm(key) { // key = clé de traduction de la question
+        const box = document.getElementById("confirmModal"); //box
+        const yes = document.getElementById("confirmYes"); // bouton Confirmer
+        const no = document.getElementById("confirmNo"); // bouton Annuler
+        document.getElementById("confirmText").textContent = I18n.translate(key); // écrit la question
+        box.classList.add("active"); // active et affiche le modal
+
+        return new Promise((resolve) => { // attend le clic de l'utilisateur
+            const answer = (result) => { // ferme le modal et donne la réponse
+                box.classList.remove("active"); // desactive et ferme le modal
+                resolve(result); // termine la Promise avec true ou false
+            };
+            yes.onclick = () => answer(true); // clic sur Confirmer
+            no.onclick = () => answer(false); // clic sur Annuler
+        }); 
+    } 
+
 
     // Afficher l'email dans #userName
     const userName = document.getElementById("userName");

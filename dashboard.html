@@ -28,12 +28,16 @@
             <header class="navbar">
                 <div class="navbar-brand">
                     <button type="button" class="btn btn-secondary menu-toggle" id="menuToggle">☰</button>
-                    <h1 data-i18n="app.name">Gestion RH</h1>
+                    
+                    <a href="dashboard.html" class="navbar-logo">
+                        <img src="assets/logo_groupe.png" alt="Logo Gestion RH" class="navbar-logo-img">
+                    </a>
+    
+            
                 </div>
 
                 <div class="navbar-user">
                     <span id="userName"></span>
-                    <label for="langSelect" data-i18n="login.language">Langue</label>
                     <select id="langSelect">
                         <option value="fr">Français</option>
                         <option value="ar">العربية</option>
@@ -51,8 +55,11 @@
             </main>
         </div>
     </div>
+
+    <!-- Message de confirmation -->
     <p class="message" id="message"></p>
 
+    <!-- Modal de confirmation -->
     <div class="modal" id="confirmModal">
         <div class="modal-content">
             <h3 data-i18n="common.confirmTitle">Confirmation</h3>
@@ -63,7 +70,6 @@
             </div>
         </div>
     </div>
-        
 
     <script src="js/i18n.js"></script>
     <script src="js/storage.js"></script>

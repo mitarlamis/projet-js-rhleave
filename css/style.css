@@ -105,6 +105,21 @@ body.redirect-page main {
     font-size: 2rem;
     margin-bottom: var(--spacing-sm);
 }
+/* [AJOUT] Logo de la page de connexion */
+.logo {
+    display: flex; /* [AJOUT] centre le logo */
+    justify-content: center;
+    margin-bottom: var(--spacing-md);
+}
+
+.app-logo {
+    display: block;
+    width: auto; /* [AJOUT] garde les proportions */
+    height: auto;
+    max-width: 100%; /* [AJOUT] ne dépasse jamais la carte */
+    max-height: 110px; /* [AJOUT] hauteur maximale du logo */
+    object-fit: contain;
+}
 
 .login-card h2 {
     text-align: center;
@@ -344,6 +359,19 @@ body.redirect-page main {
     color: var(--primary-color);
     font-size: 1.5rem;
 }
+/*  Logo de la navbar */
+.navbar-logo {
+    display: flex;
+    align-items: center;
+}
+
+.navbar-logo-img {
+    display: block;
+    height: 40px; /* [AJOUT] hauteur fixe, la largeur suit les proportions */
+    width: auto;
+    object-fit: contain;
+}
+
 
 .navbar-user {
     display: flex;
