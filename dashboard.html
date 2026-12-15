@@ -51,7 +51,19 @@
             </main>
         </div>
     </div>
-    
+    <p class="message" id="message"></p>
+
+    <div class="modal" id="confirmModal">
+        <div class="modal-content">
+            <h3 data-i18n="common.confirmTitle">Confirmation</h3>
+            <p id="confirmText"></p>
+            <div class="modal-actions">
+                <button type="button" class="btn btn-secondary" id="confirmNo" data-i18n="common.cancel">Annuler</button>
+                <button type="button" class="btn btn-danger" id="confirmYes" data-i18n="common.confirm">Confirmer</button>
+            </div>
+        </div>
+    </div>
+        
 
     <script src="js/i18n.js"></script>
     <script src="js/storage.js"></script>

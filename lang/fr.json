@@ -26,7 +26,9 @@
     "choose": "-- Choisir --",
     "invalidPhone": "Le téléphone doit contenir 10 chiffres",
     "invalidCnie": "CNIE invalide (ex. AB123456)",
-    "deleted": "Élément supprimé"
+    "deleted": "Élément supprimé",
+    "confirmTitle": "Confirmation",
+    "confirm": "Confirmer"
   },
   "login": {
     "pageTitle": "Connexion - Gestion RH",

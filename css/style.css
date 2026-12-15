@@ -897,3 +897,18 @@ body.dark-mode .demo-accounts li {
         margin-right: 0;
     }
 }
+
+.message {
+    display: none;
+    position: fixed;
+    bottom: 1rem;
+    left: 50%;
+    transform: translateX(-50%);
+    padding: var(--spacing-md) var(--spacing-xl);
+    border-radius: var(--border-radius);
+    background-color: var(--success-color);
+    color: white;
+    z-index: 1100;
+}
+.message.visible { display: block; }
+.message.error { background-color: var(--danger-color); }
