@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="fr" dir="ltr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title data-i18n="nav.leave">Congés</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+    <div class="app-layout">
+
+        <!-- Menu latéral (Espace Employé) -->
+        <aside class="sidebar" id="sidebar">
+            <nav>
+                <ul>
+                    <li><a href="user_leave.html" class="active" data-i18n="nav.leave">Congés</a></li>
+                    <li><a href="user_absence.html" data-i18n="nav.absence">Absences</a></li>
+                    <li><a href="user_mission.html" data-i18n="nav.mission">Missions</a></li>
+                </ul>
+            </nav>
+
+            <!-- Utilisateur connecté (bouton Mon profil avec bulle + déconnexion) -->
+            <div class="sidebar-user">
+                <a href="#" id="userProfileBtn" class="user-profile-badge">
+                    <span class="user-avatar" id="userAvatar">U</span>
+                    <span class="user-info">
+                        <span id="userName"></span>
+                        <small id="userRoleLabel"></small>
+                    </span>
+                </a>
+                <button type="button" class="btn btn-danger" id="logoutBtn" data-i18n="nav.logout">Déconnexion</button>
+            </div>
+        </aside>
+
+        <div class="content">
+            <!-- Navbar -->
+            <header class="navbar">
+                <div class="navbar-brand">
+                    <button type="button" class="btn btn-secondary menu-toggle" id="menuToggle">☰</button>
+                    <a href="user_leave.html" class="navbar-logo">
+                        <img src="assets/logo_groupe.png" alt="Logo Gestion RH" class="navbar-logo-img">
+                    </a>
+                </div>
+
+                <div class="navbar-user">
+                    <select id="langSelect">
+                        <option value="fr">Français</option>
+                        <option value="ar">العربية</option>
+                        <option value="en">English</option>
+                    </select>
+                    <button type="button" class="btn btn-secondary" id="resetBtn" data-i18n="common.reset">Réinitialiser</button>
+                </div>
+            </header>
+
+            <main>
+                <div class="page-header">
+                    <h2 data-i18n="nav.leave">Congés</h2>
+                    <div class="page-actions">
+                        <button type="button" class="btn btn-secondary" id="exportBtn" data-i18n="common.export">Exporter CSV</button>
+                        <button type="button" class="btn btn-primary" id="addBtn" data-i18n="common.add">Ajouter</button>
+                    </div>
+                </div>
+
+                <!-- Barre de recherche et filtres -->
+                <div class="filters-bar" id="filtersBar">
+                    <input type="text" id="searchInput" data-i18n-placeholder="common.search" placeholder="Rechercher">
+                </div>
+
+                <!-- Tableau des congés de l'employé -->
+                <div class="table-container">
+                    <table>
+                        <thead id="tableHead"></thead>
+                        <tbody id="tableBody"></tbody>
+                    </table>
+                </div>
+
+                <!-- Pagination -->
+                <div class="pagination" id="pagination"></div>
+            </main>
+        </div>
+    </div>
+
+    <!-- Message de confirmation -->
+    <p class="message" id="message"></p>
+
+    <!-- Modal Formulaire (Ajout / Modification de congé) -->
+    <div class="modal" id="formModal">
+        <div class="modal-content">
+            <h3 id="formTitle" data-i18n="common.add">Ajouter</h3>
+            <form id="entityForm" novalidate>
+                <div id="formFields"></div>
+                <div class="modal-actions">
+                    <button type="button" class="btn btn-secondary" id="cancelBtn" data-i18n="common.cancel">Annuler</button>
+                    <button type="submit" class="btn btn-primary" data-i18n="common.save">Enregistrer</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Modal de confirmation -->
+    <div class="modal" id="confirmModal">
+        <div class="modal-content">
+            <h3 data-i18n="common.confirmTitle">Confirmation</h3>
+            <p id="confirmText"></p>
+            <div class="modal-actions">
+                <button type="button" class="btn btn-secondary" id="confirmNo" data-i18n="common.cancel">Annuler</button>
+                <button type="button" class="btn btn-danger" id="confirmYes" data-i18n="common.confirm">Confirmer</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="js/i18n.js"></script>
+    <script src="js/storage.js"></script>
+    <script src="js/entities/leave.js"></script>
+    <script src="js/main.js"></script>
+</body>
+</html>
