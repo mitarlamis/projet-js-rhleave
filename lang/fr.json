@@ -29,7 +29,11 @@
     "deleted": "Élément supprimé",
     "confirmTitle": "Confirmation",
     "confirm": "Confirmer",
-    "allFilter": "Tous"
+    "allFilter": "Tous",
+    "previous": "Précédent",
+    "next": "Suivant",
+    "export": "Exporter CSV",
+  "noData": "Aucune donnée à exporter"
   },
   "login": {
     "pageTitle": "Connexion - Gestion RH",

@@ -94,6 +94,11 @@ document.addEventListener("DOMContentLoaded", async () => {
         });
     }
 
+    // Pagination : page affichée et nombre de lignes par page
+    let currentPage = 1; // page affichée (la première au départ)
+    const PAGE_SIZE = 5; // nombre de lignes par page
+    
+
     // Calcule et retourne le texte a affichér dans une cellule
     function getCellText(item, column) {
         const value = item[column.field];
@@ -133,11 +138,131 @@ document.addEventListener("DOMContentLoaded", async () => {
                 });
             }
 
-            select.addEventListener("change", Tables);
+            select.addEventListener("change", () => { currentPage = 1; Tables(); }); // on revient à la page 1 quand un filtre change
             filtre.appendChild(select);
         });
 
     }
+// Retourne les éléments filtrés (recherche + listes déroulantes)
+    function getFilteredItems() {
+        const searchInput = document.getElementById("searchInput");
+        const query = searchInput ? searchInput.value.trim().toLowerCase() : "";
+        const activeFilters = [...document.querySelectorAll("#filtersBar select")].filter((s) => s.value !== "");
+
+        return storage.getAll(CONFIG.entity).filter((item) => {
+            const matchFilters = activeFilters.every((select) => {
+                const filter = CONFIG.filters[select.dataset.index];
+                if (filter.test) {
+                    return filter.test(item, select.value);
+                }
+                return String(item[filter.field]) === select.value;
+            });
+            if (!matchFilters) return false;
+
+            if (!query) return true;
+            return CONFIG.columns.some((column) => {
+                const text = String(getCellText(item, column)).toLowerCase();
+                return text.includes(query);
+            });
+        });
+    }
+
+
+    // Exporte les lignes filtrées au format CSV
+    function exportCSV() {
+        const items = getFilteredItems();
+        if (!items.length) {
+            showMessage("common.noData", true);
+            return;
+        }
+
+        // Échappe les guillemets et entoure chaque cellule de "..."
+        const escapeCell = (val) => `"${String(val ?? "").replace(/"/g, '""')}"`;
+
+        // Ligne d'en-tête traduite
+        const headers = CONFIG.columns.map((col) => escapeCell(I18n.translate(col.key))).join(";");
+
+        // Lignes de données (valeurs affichées via getCellText)
+        const rows = items.map((item) =>
+            CONFIG.columns.map((col) => escapeCell(getCellText(item, col))).join(";")
+        );
+
+        // Création du fichier virtuel UTF-8 avec BOM (\uFEFF pour Excel)
+        const csvContent = "\uFEFF" + [headers, ...rows].join("\n");
+        const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" });
+        const url = URL.createObjectURL(blob);
+
+        // Déclenchement du téléchargement
+        const link = document.createElement("a");
+        link.href = url;
+        link.download = `${CONFIG.entity}.csv`;
+        document.body.appendChild(link); // certains navigateurs exigent que le lien soit dans la page
+        link.click();
+        link.remove(); // retire le lien devenu inutile
+        setTimeout(() => URL.revokeObjectURL(url), 1000); 
+    }
+
+
+
+
+
+    // Construit les boutons de pagination sous le tableau
+    function renderPagination(totalPages) { // totalPages = nombre total de pages
+        const pagination = document.getElementById("pagination"); // zone <div id="pagination"> du HTML
+        if (!pagination) return; // page sans pagination : on ne fait rien
+        pagination.innerHTML = ""; // vide les anciens boutons
+        if (totalPages <= 1) return; // une seule page : pas de boutons
+
+        // Crée un bouton : texte affiché, page visée, grisé ou non, page courante ou non
+        const addButton = (text, goTo, disabled = false, isActive = false) => {
+            const button = document.createElement("button"); // crée le bouton
+            button.type = "button"; // évite l'envoi d'un formulaire
+            button.textContent = text; // texte du bouton
+            button.disabled = disabled; // grisé pour Précédent (page 1) et Suivant (dernière page)
+            if (isActive) button.classList.add("active"); // met en couleur la page courante
+            button.addEventListener("click", () => { 
+                currentPage = goTo; // on change de page
+                Tables(); // on redessine le tableau
+            }); 
+            pagination.appendChild(button); // ajoute le bouton dans la zone
+        };
+
+        addButton(I18n.translate("common.previous"), currentPage - 1, currentPage === 1); // bouton Précédent
+        for (let page = 1; page <= totalPages; page++) { // un bouton par page
+            addButton(page, page, false, page === currentPage); // numéro de page
+        } 
+        addButton(I18n.translate("common.next"), currentPage + 1, currentPage === totalPages); // bouton Suivant
+    } 
+
+        // Construit les boutons de pagination sous le tableau
+    function renderPagination(totalPages) { //totalPages = nombre total de pages
+        const pagination = document.getElementById("pagination"); // zone <div id="pagination"> du HTML
+        if (!pagination) return; // page sans pagination : on ne fait rien
+        pagination.innerHTML = ""; // vide les anciens boutons
+        if (totalPages <= 1) return; // une seule page : pas de boutons
+
+        // Crée un bouton : texte affiché, page visée, grisé ou non, page courante ou non
+        const addButton = (text, goTo, disabled = false, isActive = false) => {
+            const button = document.createElement("button"); // [AJOUT] crée le bouton
+            button.type = "button"; // évite l'envoi d'un formulaire
+            button.textContent = text; // texte du bouton
+            button.disabled = disabled; // grisé pour Précédent (page 1) et Suivant (dernière page)
+            if (isActive) button.classList.add("active"); // met en couleur la page courante
+            button.addEventListener("click", () => {
+                currentPage = goTo; // on change de page
+                Tables(); // on redessine le tableau
+            }); 
+            pagination.appendChild(button); // ajoute le bouton dans la zone
+        }; 
+
+        addButton(I18n.translate("common.previous"), currentPage - 1, currentPage === 1); // bouton Précédent
+        for (let page = 1; page <= totalPages; page++) { // un bouton par page
+            addButton(page, page, false, page === currentPage); // numéro de page
+        } 
+        addButton(I18n.translate("common.next"), currentPage + 1, currentPage === totalPages); // bouton Suivant
+    } 
+
+
 
     // Remplir le tableau à partir de la configuration de l'entité
     function Tables() {
@@ -163,34 +288,18 @@ document.addEventListener("DOMContentLoaded", async () => {
 
         tableHead.appendChild(headRow);
 
+        const items = getFilteredItems(); 
 
-        // Filtrer les données selon le texte tapé dans #searchInput
-        const searchInput = document.getElementById("searchInput");
-        const query = searchInput ? searchInput.value.trim().toLowerCase() : "";
-        const activeFilters = [...document.querySelectorAll("#filtersBar select")].filter((s) => s.value !== "");
+        //  Pagination : on ne garde que les lignes de la page courante
+        const totalPages = Math.max(1, Math.ceil(items.length / PAGE_SIZE)); //  nombre de pages (au moins 1)
+        if (currentPage > totalPages) currentPage = totalPages; //si la dernière page se vide (suppression, filtre), on recule
+        const start = (currentPage - 1) * PAGE_SIZE; // position de la première ligne de la page
+        const pageItems = items.slice(start, start + PAGE_SIZE); //  les lignes de la page courante
+        renderPagination(totalPages); //  dessine les boutons de pagination
         
-        const items = storage.getAll(CONFIG.entity).filter((item) => {
-            //.filter() garde uniquement les lignes correspondant à la recherche, si la barre est vide, tout s'affiche
-            const matchFilters = activeFilters.every((select) => {
-                const filter = CONFIG.filters[select.dataset.index];
-                if (filter.test) {
-                    return filter.test(item, select.value);
-                }
-                return String(item[filter.field]) === select.value;
-            });
-            if (!matchFilters) return false;
 
-            // Vérifie le texte de recherche (#searchInput)
-            if (!query) return true;
-            return CONFIG.columns.some((column) => {
-                //.some(...)vérifie si au moins une colonne de la ligne contient le texte recherché
-                const text = String(getCellText(item, column)).toLowerCase();
-                return text.includes(query);
-            });
-        });
-
-        // Lignes de données
-        items.forEach((item) => {
+        // Lignes de données/
+        pageItems.forEach((item) => { 
             const row = document.createElement("tr");
             CONFIG.columns.forEach((column) => {
                 const td = document.createElement("td");
@@ -198,8 +307,6 @@ document.addEventListener("DOMContentLoaded", async () => {
                 td.textContent = getCellText(item, column);
                 row.appendChild(td);
             });
-
-
 
             // créer la cellule contenant les 3 boutons (Voir, Modifier, Supprimer)
             const tdActions = document.createElement("td");
@@ -333,7 +440,7 @@ document.addEventListener("DOMContentLoaded", async () => {
     if (searchInput) {
         searchInput.addEventListener("input", () => {
             clearTimeout(searchTimer);
-            searchTimer = setTimeout(Tables, 300);//attend 300ms apres saisie
+            searchTimer = setTimeout(() => { currentPage = 1; Tables(); }, 300);//attend 300ms apres saisie
         });
     }
 
@@ -471,4 +578,9 @@ document.addEventListener("DOMContentLoaded", async () => {
             Tables();
         });
     }
+    // Bouton « Exporter CSV »
+        const exportBtn = document.getElementById("exportBtn"); // bouton du HTML
+        if (exportBtn) { // page sans bouton : on ne fait rien
+            exportBtn.addEventListener("click", exportCSV); // au clic, on exporte
+        } 
 });

@@ -52,10 +52,13 @@
             <main>
                 <div class="page-header">
                     <h2 data-i18n="nav.department">Départements</h2>
-                    <button type="button" class="btn btn-primary" id="addBtn" data-i18n="common.add">Ajouter</button>
+                    <div>
+                        <button type="button" class="btn btn-secondary" id="exportBtn" data-i18n="common.export">Exporter CSV</button>
+                        <button type="button" class="btn btn-primary" id="addBtn" data-i18n="common.add">Ajouter</button>
+                    </div>
                 </div>
                 <div class="filters-bar" id="filtersBar"> 
-                    <input type="search" id="searchInput" class="search-bar"placeholder="Rechercher" data-i18n-placeholder="common.search">
+                    <input type="search" id="searchInput" class="search-bar" placeholder="Rechercher" data-i18n-placeholder="common.search">
                 </div>
                 <div class="table-container">
                     <table>
@@ -63,6 +66,8 @@
                         <tbody id="tableBody"></tbody>
                     </table>
                 </div>
+                <!-- Boutons de pagination, remplis par renderPagination() -->
+                <div class="pagination" id="pagination"></div>
             </main>
         </div>
     </div>
@@ -80,9 +85,11 @@
             </form>
         </div>
     </div>
-    <!-- message de confirmation  -->
+
+    <!-- Message de confirmation -->
     <p class="message" id="message"></p>
 
+    <!-- Modal de confirmation -->
     <div class="modal" id="confirmModal">
         <div class="modal-content">
             <h3 data-i18n="common.confirmTitle">Confirmation</h3>
