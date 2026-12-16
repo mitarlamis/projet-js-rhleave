@@ -34,7 +34,8 @@
     "next": "Suivant",
     "export": "Exporter CSV",
     "noData": "Aucune donnée à exporter",
-    "exportPdf": "Exporter PDF"
+    "exportPdf": "Exporter PDF",
+    "unknown": "Inconnu"
   },
   "login": {
     "pageTitle": "Connexion - Gestion RH",
@@ -53,13 +54,31 @@
     "error": "Identifiants ou mot de passe incorrects"
   },
   "nav": {
-    "dashboard": "Tableau de bord",
     "department": "Départements",
     "employee": "Employés",
     "leave": "Congés",
     "mission": "Missions",
     "absence": "Absences",
-    "logout": "Déconnexion"
+    "logout": "Déconnexion",
+    "dashboard": "Tableau de bord"
+  },
+  "dashboard": {
+    "periodAll": "Toute la période",
+    "day": "Aujourd'hui",
+    "week": "7 derniers jours",
+    "month": "Ce mois",
+    "year": "Cette année",
+    "departments": "Départements",
+    "employees": "Employés",
+    "leaves": "Congés",
+    "pendingLeaves": "Congés en attente",
+    "missions": "Missions",
+    "absences": "Absences",
+    "chartDept": "Employés par département",
+    "chartGender": "Répartition par genre",
+    "chartPosition": "Employés par poste",
+    "chartLeave": "Congés par mois",
+    "chartAbsence": "Absences par type"
   },
   "lists": {
     "gender": {
@@ -82,10 +101,10 @@
       "refusee": "Refusée"
     },
     "absenceType": {
-      "maladie": "Maladie",
-      "non_justifie": "Non justifiée",
-      "autorisation_sortie": "Autorisation de sortie",
-      "maternite": "Maternité"
+      "sickness": "Maladie",
+      "unjustified": "Non justifiée",
+      "exit_permission": "Autorisation de sortie",
+      "maternity": "Maternité"
     },
     "employeePosition": {
       "hr": "Ressources humaines",

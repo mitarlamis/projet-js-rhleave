@@ -53,6 +53,26 @@
                 <div class="page-header">
                     <h2 data-i18n="nav.dashboard">Tableau de bord</h2>
                 </div>
+                <div class="filters-bar">
+    <select id="periodFilter">
+        <option value="all" data-i18n="dashboard.periodAll"></option>
+        <option value="day" data-i18n="dashboard.day"></option>
+        <option value="week" data-i18n="dashboard.week"></option>
+        <option value="month" data-i18n="dashboard.month"></option>
+        <option value="year" data-i18n="dashboard.year"></option>
+    </select>
+    <select id="categoryFilter"></select>
+</div>
+
+<div class="kpi-grid" id="kpiGrid"></div>
+
+<div class="charts-grid">
+    <div class="chart-container"><h3 data-i18n="dashboard.chartDept"></h3><div class="chart-box"><canvas id="chartDept"></canvas></div></div>
+    <div class="chart-container"><h3 data-i18n="dashboard.chartGender"></h3><div class="chart-box"><canvas id="chartGender"></canvas></div></div>
+    <div class="chart-container"><h3 data-i18n="dashboard.chartPosition"></h3><div class="chart-box"><canvas id="chartPosition"></canvas></div></div>
+    <div class="chart-container"><h3 data-i18n="dashboard.chartLeave"></h3><div class="chart-box"><canvas id="chartLeave"></canvas></div></div>
+    <div class="chart-container"><h3 data-i18n="dashboard.chartAbsence"></h3><div class="chart-box"><canvas id="chartAbsence"></canvas></div></div>
+</div>
             </main>
         </div>
     </div>
@@ -74,6 +94,7 @@
 
     <script src="js/i18n.js"></script>
     <script src="js/storage.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
     <script src="js/main.js"></script>
 </body>
 </html>

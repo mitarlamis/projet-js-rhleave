@@ -1306,6 +1306,32 @@ td:last-child {
     font-weight: 700;
     color: var(--text-color);
 }
+.kpi-header {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 10px;
+}
+
+.kpi-header h3 {
+    margin-bottom: 0;
+}
+
+.kpi-icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 36px;
+    height: 36px;
+    border-radius: 10px;
+    color: var(--primary-color);
+    background-color: var(--hover-bg);
+    flex-shrink: 0;
+}
+.chart-box {
+    position: relative;
+    height: 280px;
+}
 
 /* ============================================
    16. MODALES
@@ -1833,3 +1859,11 @@ body.dark-mode .actions-cell .btn-danger {
         box-shadow: none;
     }
 }
+
+.leave-layout {
+    display: grid;
+    grid-template-columns: 320px 1fr;
+    gap: 20px;
+    align-items: start;
+}
+@media (max-width: 900px) { .leave-layout { grid-template-columns: 1fr; } }

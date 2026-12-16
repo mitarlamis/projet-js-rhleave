@@ -69,7 +69,8 @@ document.addEventListener("DOMContentLoaded", async () => {
             if (!(await askConfirm("common.resetConfirm"))) return;
             const result = await storage.resetData();
             Tables();
-            if (document.getElementById("detailCard") && typeof CONFIG !== "undefined") renderDetail(); // sur la page de détails, recharge la fiche (retour à la liste si l'élément n'existe plus)
+            if (document.getElementById("detailCard") && typeof CONFIG !== "undefined") renderDetail();
+            if (document.getElementById("kpiGrid")) { renderKPI(); renderCharts(); } // rafraîchit le dashboard après réinitialisation
             showMessage(result.ok ? "common.resetDone" : "common.resetError", !result.ok);
         });
     }
@@ -668,4 +669,387 @@ document.addEventListener("DOMContentLoaded", async () => {
             document.addEventListener("languageChanged", renderDetail); // retraduit la fiche si la langue change
         }
     }
+// ============================================================
+    // TABLEAU DE BORD (dashboard.html)
+    // ============================================================
+    if (document.getElementById("kpiGrid")) { // ne s'exécute que sur dashboard.html (CONFIG n'existe pas ici)
+        // Palette violette + couleurs complémentaires pour les camemberts
+        const PALETTE = ["#7c3aed", "#a78bfa", "#f472b6", "#38bdf8", "#34d399", "#fbbf24", "#fb7185", "#818cf8"];
+
+        if (typeof Chart !== "undefined") {
+            Chart.defaults.font.family = '"Segoe UI", system-ui, sans-serif'; // même police que le site
+            Chart.defaults.font.size = 12;
+            Chart.defaults.color = "#6b21a8";                  // texte des axes
+            Chart.defaults.borderColor = "#f3e8ff";            // grille très claire
+            Chart.defaults.plugins.tooltip.backgroundColor = "#2e1065"; // infobulle violet foncé
+            Chart.defaults.plugins.tooltip.padding = 10;
+            Chart.defaults.plugins.tooltip.cornerRadius = 8;
+            Chart.defaults.plugins.legend.labels.usePointStyle = true;  // légende en pastilles rondes
+            Chart.defaults.plugins.legend.labels.boxWidth = 8;
+        }
+
+        // Instances des 5 graphiques (pour faire .destroy() avant de recréer)
+        let chartDept = null;
+        let chartGender = null;
+        let chartPosition = null;
+        let chartLeave = null;
+        let chartAbsence = null;
+
+        // Lit les 5 entités depuis storage.js
+        function getData() {
+            return {
+                departments: storage.getAll("department"),
+                employees: storage.getAll("employee"),
+                leaves: storage.getAll("leave"),
+                missions: storage.getAll("mission"),
+                absences: storage.getAll("absence")
+            };
+        }
+
+        // Filtre une liste selon la période choisie ("all", "day", "week", "month", "year")
+        function filterByPeriod(items, period, dateField = "startDate") {
+            if (!period || period === "all") return items;
+
+            const now = new Date();
+            const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+
+            return items.filter((item) => {
+                const rawDate = item[dateField];
+                if (!rawDate) return true;
+
+                const d = new Date(rawDate);
+                if (Number.isNaN(d.getTime())) return true;
+                const itemDay = new Date(d.getFullYear(), d.getMonth(), d.getDate());
+
+                if (period === "day") {
+                    return itemDay.getTime() === today.getTime();
+                }
+                if (period === "week") {
+                    const diffDays = (today - itemDay) / (1000 * 60 * 60 * 24);
+                    return diffDays >= 0 && diffDays < 7;
+                }
+                if (period === "month") {
+                    return d.getMonth() === now.getMonth() && d.getFullYear() === now.getFullYear();
+                }
+                if (period === "year") {
+                    return d.getFullYear() === now.getFullYear();
+                }
+                return true;
+            });
+        }
+
+        // Regroupe et compte les éléments par clé : renvoie { clé: nombre }
+        function countBy(items, fn) {
+            return items.reduce((acc, item) => {
+                const key = fn(item);
+                acc[key] = (acc[key] || 0) + 1;
+                return acc;
+            }, {});
+        }
+
+        // Remplit la liste déroulante #categoryFilter avec les départements
+        function buildDashboardFilters() {
+            const categorySelect = document.getElementById("categoryFilter");
+            if (!categorySelect) return;
+
+            const currentVal = categorySelect.value;
+            categorySelect.innerHTML = "";
+            categorySelect.appendChild(new Option(
+                I18n.translate("nav.department") + " : " + I18n.translate("common.allFilter"), ""
+            ));
+
+            storage.getAll("department").forEach((dept) => {
+                categorySelect.appendChild(new Option(dept.label, dept.id));
+            });
+
+            categorySelect.value = currentVal;
+        }
+
+        // Crée et affiche les 6 cartes KPI avec icônes dans #kpiGrid
+        function renderKPI() {
+            const grid = document.getElementById("kpiGrid");
+            if (!grid) return;
+
+            const period = document.getElementById("periodFilter")?.value || "all";
+            const deptId = document.getElementById("categoryFilter")?.value || "";
+            const data = getData();
+
+            const employees = deptId
+                ? data.employees.filter((e) => String(e.idDepartment) === deptId)
+                : data.employees;
+            const empIds = new Set(employees.map((e) => e.id));
+
+            const leaves = filterByPeriod(
+                deptId ? data.leaves.filter((l) => empIds.has(l.idEmployee)) : data.leaves,
+                period
+            );
+            const missions = filterByPeriod(
+                deptId ? data.missions.filter((m) => empIds.has(m.idEmployee)) : data.missions,
+                period
+            );
+            const absences = filterByPeriod(
+                deptId ? data.absences.filter((a) => empIds.has(a.idEmployee)) : data.absences,
+                period,
+                "date"
+            );
+
+            const kpis = [
+                {
+                    key: "dashboard.departments",
+                    value: deptId ? 1 : data.departments.length,
+                    icon: `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21h18"></path><path d="M5 21V7l8-4v18"></path><path d="M19 21V11l-6-4"></path><path d="M9 9v.01"></path><path d="M9 12v.01"></path><path d="M9 15v.01"></path></svg>`
+                },
+                {
+                    key: "dashboard.employees",
+                    value: employees.length,
+                    icon: `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><path d="M23 21v-2a4 4 0 0 0-3-3.87"></path><path d="M16 3.13a4 4 0 0 1 0 7.75"></path></svg>`
+                },
+                {
+                    key: "dashboard.leaves",
+                    value: leaves.length,
+                    icon: `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect><line x1="16" y1="2" x2="16" y2="6"></line><line x1="8" y1="2" x2="8" y2="6"></line><line x1="3" y1="10" x2="21" y2="10"></line></svg>`
+                },
+                {
+                    key: "dashboard.pendingLeaves",
+                    value: leaves.filter((l) => l.status === "en_attente").length,
+                    icon: `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg>`
+                },
+                {
+                    key: "dashboard.missions",
+                    value: missions.length,
+                    icon: `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="7" width="20" height="14" rx="2" ry="2"></rect><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"></path></svg>`
+                },
+                {
+                    key: "dashboard.absences",
+                    value: absences.length,
+                    icon: `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path><circle cx="8.5" cy="7" r="4"></circle><line x1="18" y1="8" x2="23" y2="13"></line><line x1="23" y1="8" x2="18" y2="13"></line></svg>`
+                }
+            ];
+
+            grid.innerHTML = "";
+            kpis.forEach((kpi) => {
+                const card = document.createElement("div");
+                card.className = "kpi-card";
+
+                const header = document.createElement("div");
+                header.className = "kpi-header";
+
+                const iconBox = document.createElement("span");
+                iconBox.className = "kpi-icon";
+                iconBox.innerHTML = kpi.icon;
+
+                const title = document.createElement("h3");
+                title.textContent = I18n.translate(kpi.key);
+
+                header.appendChild(iconBox);
+                header.appendChild(title);
+
+                const val = document.createElement("div");
+                val.className = "value";
+                val.textContent = kpi.value;
+
+                card.appendChild(header);
+                card.appendChild(val);
+                grid.appendChild(card);
+            });
+        }
+
+        // Dessine les 5 graphiques du tableau de bord
+        function renderCharts() {
+            if (typeof Chart === "undefined") return;
+
+            const period = document.getElementById("periodFilter")?.value || "all";
+            const deptId = document.getElementById("categoryFilter")?.value || "";
+            const data = getData();
+
+            const employees = deptId
+                ? data.employees.filter((e) => String(e.idDepartment) === deptId)
+                : data.employees;
+            const empIds = new Set(employees.map((e) => e.id));
+
+            const leaves = filterByPeriod(
+                deptId ? data.leaves.filter((l) => empIds.has(l.idEmployee)) : data.leaves,
+                period
+            );
+            const absences = filterByPeriod(
+                deptId ? data.absences.filter((a) => empIds.has(a.idEmployee)) : data.absences,
+                period,
+                "date"
+            );
+
+            // 1. Barres : Employés par département (#chartDept)
+            const canvasDept = document.getElementById("chartDept");
+            if (canvasDept) {
+                if (chartDept) chartDept.destroy();
+                const countsDept = countBy(employees, (emp) => {
+                    const dept = storage.getById("department", emp.idDepartment);
+                    return dept ? dept.label : I18n.translate("common.unknown");
+                });
+
+                chartDept = new Chart(canvasDept, {
+                    type: "bar",
+                    data: {
+                        labels: Object.keys(countsDept),
+                        datasets: [{
+                            label: I18n.translate("nav.employee"),
+                            data: Object.values(countsDept),
+                            backgroundColor: "#8b5cf6",
+                            borderColor: "#7c3aed",
+                            borderWidth: 1,
+                            borderRadius: 8,
+                            maxBarThickness: 40
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: { legend: { display: false } },
+                        scales: {
+                            x: { grid: { display: false } },
+                            y: { beginAtZero: true, ticks: { precision: 0 }, border: { display: false } }
+                        }
+                    }
+                });
+            }
+
+            // 2. Donut : Répartition par genre (#chartGender)
+            const canvasGender = document.getElementById("chartGender");
+            if (canvasGender) {
+                if (chartGender) chartGender.destroy();
+                const countsGender = countBy(employees, (emp) => I18n.list(emp.gender, "gender"));
+
+                chartGender = new Chart(canvasGender, {
+                    type: "doughnut",
+                    data: {
+                        labels: Object.keys(countsGender),
+                        datasets: [{
+                            data: Object.values(countsGender),
+                            backgroundColor: PALETTE,
+                            borderWidth: 2,
+                            borderColor: "#fff"
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        cutout: "65%"
+                    }
+                });
+            }
+
+            // 3. Pie : Employés par poste (#chartPosition)
+            const canvasPosition = document.getElementById("chartPosition");
+            if (canvasPosition) {
+                if (chartPosition) chartPosition.destroy();
+                const countsPos = countBy(employees, (emp) => I18n.list(emp.position, "employeePosition"));
+
+                chartPosition = new Chart(canvasPosition, {
+                    type: "pie",
+                    data: {
+                        labels: Object.keys(countsPos),
+                        datasets: [{
+                            data: Object.values(countsPos),
+                            backgroundColor: PALETTE,
+                            borderWidth: 2,
+                            borderColor: "#fff"
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: {
+                            legend: { position: "bottom" }
+                        }
+                    }
+                });
+            }
+
+            // 4. Ligne : Congés par mois (#chartLeave)
+            const canvasLeave = document.getElementById("chartLeave");
+            if (canvasLeave) {
+                if (chartLeave) chartLeave.destroy();
+                const sortedLeaves = [...leaves].sort((a, b) => String(a.startDate).localeCompare(String(b.startDate)));
+                const countsLeave = countBy(sortedLeaves, (l) => String(l.startDate || "").slice(0, 7)); // regroupe par "AAAA-MM"
+
+                chartLeave = new Chart(canvasLeave, {
+                    type: "line",
+                    data: {
+                        labels: Object.keys(countsLeave),
+                        datasets: [{
+                            label: I18n.translate("nav.leave"),
+                            data: Object.values(countsLeave),
+                            borderColor: "#7c3aed",
+                            backgroundColor: "rgba(124,58,237,0.12)",
+                            tension: 0.35,
+                            fill: true,
+                            pointRadius: 3
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: { legend: { display: false } },
+                        scales: {
+                            x: { grid: { display: false } },
+                            y: { beginAtZero: true, ticks: { precision: 0 }, border: { display: false } }
+                        }
+                    }
+                });
+            }
+
+            // 5. Radar : Absences par type (#chartAbsence)
+            const canvasAbsence = document.getElementById("chartAbsence");
+            if (canvasAbsence) {
+                if (chartAbsence) chartAbsence.destroy();
+                const countsAbs = countBy(absences, (a) => I18n.list(a.type, "absenceType"));
+
+                chartAbsence = new Chart(canvasAbsence, {
+                    type: "radar",
+                    data: {
+                        labels: Object.keys(countsAbs),
+                        datasets: [{
+                            label: I18n.translate("nav.absence"),
+                            data: Object.values(countsAbs),
+                            borderColor: "#7c3aed",
+                            backgroundColor: "rgba(124,58,237,0.12)",
+                            pointRadius: 3
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: { legend: { display: false } },
+                        scales: {
+                            r: {
+                                beginAtZero: true,
+                                ticks: { precision: 0 }
+                            }
+                        }
+                    }
+                });
+            }
+        }
+
+        // Initialisation et écouteurs des filtres et du changement de langue
+        buildDashboardFilters();
+        renderKPI();
+        renderCharts();
+
+        document.getElementById("periodFilter")?.addEventListener("change", () => {
+            renderKPI();
+            renderCharts();
+        });
+
+        document.getElementById("categoryFilter")?.addEventListener("change", () => {
+            renderKPI();
+            renderCharts();
+        });
+
+        document.addEventListener("languageChanged", () => {
+            buildDashboardFilters();
+            renderKPI();
+            renderCharts();
+        });
+    }
+     
 });
