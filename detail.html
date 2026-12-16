@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="fr" dir="ltr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title data-i18n="common.details">Détails</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+    <div class="app-layout">
+
+        <!-- Menu latéral -->
+        <aside class="sidebar" id="sidebar">
+            <nav>
+                <ul>
+                    <li><a href="dashboard.html" data-i18n="nav.dashboard">Tableau de bord</a></li>
+                    <li><a href="department.html" data-i18n="nav.department">Départements</a></li>
+                    <li><a href="employee.html" data-i18n="nav.employee">Employés</a></li>
+                    <li><a href="leave.html" data-i18n="nav.leave">Congés</a></li>
+                    <li><a href="mission.html" data-i18n="nav.mission">Missions</a></li>
+                    <li><a href="absence.html" data-i18n="nav.absence">Absences</a></li>
+                </ul>
+            </nav>
+
+            <!-- Utilisateur connecté + déconnexion -->
+            <div class="sidebar-user">
+                <span id="userName"></span>
+                <button type="button" class="btn btn-danger" id="logoutBtn" data-i18n="nav.logout">Déconnexion</button>
+            </div>
+        </aside>
+
+        <div class="content">
+            <!-- Navbar -->
+            <header class="navbar">
+                <div class="navbar-brand">
+                    <button type="button" class="btn btn-secondary menu-toggle" id="menuToggle">☰</button>
+                    <a href="dashboard.html" class="navbar-logo">
+                        <img src="assets/logo_groupe.png" alt="Logo Gestion RH" class="navbar-logo-img">
+                    </a>
+                </div>
+
+                <div class="navbar-user">
+                    <select id="langSelect">
+                        <option value="fr">Français</option>
+                        <option value="ar">العربية</option>
+                        <option value="en">English</option>
+                    </select>
+                    <button type="button" class="btn btn-secondary" id="resetBtn" data-i18n="common.reset">Réinitialiser</button>
+                </div>
+            </header>
+
+            <main>
+                <div class="page-header">
+                    <h2 id="detailTitle"></h2>
+                    <div class="detail-actions">
+                        <button type="button" class="btn btn-sm btn-secondary" id="backBtn" data-i18n-title="common.back" data-i18n-aria-label="common.back" title="Retour">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="19" y1="12" x2="5" y2="12"></line><polyline points="12 19 5 12 12 5"></polyline></svg>
+                        </button>
+                        <button type="button" class="btn btn-sm btn-secondary" id="pdfBtn" data-i18n-title="common.exportPdf" title="Exporter PDF">PDF</button>
+                        <button type="button" class="btn btn-sm btn-primary" id="editBtn" data-i18n-title="common.edit" data-i18n-aria-label="common.edit" title="Modifier">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 3a2.828 2.828 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5L17 3z"></path></svg>
+                        </button>
+                        <button type="button" class="btn btn-sm btn-danger" id="deleteBtn" data-i18n-title="common.delete" data-i18n-aria-label="common.delete" title="Supprimer">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path></svg>
+                        </button>
+                    </div>
+                </div>
+                <div class="detail-card" id="detailCard"></div>
+            </main>
+        </div>
+    </div>
+
+    <!-- Message de confirmation -->
+    <p class="message" id="message"></p>
+
+    <!-- Modal de confirmation -->
+    <div class="modal" id="confirmModal">
+        <div class="modal-content">
+            <h3 data-i18n="common.confirmTitle">Confirmation</h3>
+            <p id="confirmText"></p>
+            <div class="modal-actions">
+                <button type="button" class="btn btn-secondary" id="confirmNo" data-i18n="common.cancel">Annuler</button>
+                <button type="button" class="btn btn-danger" id="confirmYes" data-i18n="common.confirm">Confirmer</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="js/i18n.js"></script>
+    <script src="js/storage.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+    <script src="js/main.js"></script>
+</body>
+</html>

@@ -33,7 +33,8 @@
     "previous": "Précédent",
     "next": "Suivant",
     "export": "Exporter CSV",
-  "noData": "Aucune donnée à exporter"
+    "noData": "Aucune donnée à exporter",
+    "exportPdf": "Exporter PDF"
   },
   "login": {
     "pageTitle": "Connexion - Gestion RH",

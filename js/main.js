@@ -69,6 +69,7 @@ document.addEventListener("DOMContentLoaded", async () => {
             if (!(await askConfirm("common.resetConfirm"))) return;
             const result = await storage.resetData();
             Tables();
+            if (document.getElementById("detailCard") && typeof CONFIG !== "undefined") renderDetail(); // sur la page de détails, recharge la fiche (retour à la liste si l'élément n'existe plus)
             showMessage(result.ok ? "common.resetDone" : "common.resetError", !result.ok);
         });
     }
@@ -364,52 +365,108 @@ document.addEventListener("DOMContentLoaded", async () => {
          
     }
 
-    //bouton Voir : affiche l'élément sélectionné seul, sous forme de fiche
+    // bouton Voir : ouvre la page dédiée detail.html avec l'entité et l'id dans l'URL
     function View(id) {
-        const item = storage.getById(CONFIG.entity, Number(id));
-        if (!item) return;
-
-        const box = document.getElementById("detailModal");
-        const title = document.getElementById("detailTitle");
-        const body = document.getElementById("detailBody");
-        if (!box || !title || !body) return; // page sans fiche détail
-
-        // Titre : le libellé du département ou le nom complet de l'employé
-        const fullName = [item.firstName, item.lastName].filter(Boolean).join(" ");
-        title.textContent = item.label || fullName || I18n.translate("common.details");
-
-        // Une information par ligne : le libellé, puis sa valeur en dessous
-        body.innerHTML = "";
-        CONFIG.columns.forEach((column) => {
-            const row = document.createElement("div");
-            row.className = "detail-row";
-
-            const label = document.createElement("span");
-            label.className = "detail-label";
-            label.textContent = I18n.translate(column.key);
-
-            const value = document.createElement("span");
-            value.className = "detail-value";
-            // getCellText traduit les listes et remplace les ref par leur libellé
-            value.textContent = getCellText(item, column);
-
-            row.appendChild(label);
-            row.appendChild(value);
-            body.appendChild(row);
-        });
-
-        body.scrollTop = 0; // la fiche s'ouvre toujours en haut
-        box.classList.add("active");
-        
+        window.location.href = `detail.html?entity=${CONFIG.entity}&id=${id}`; // redirige vers detail.html
     }
-    // Fermer la fiche détail 
-    const detailClose = document.getElementById("detailClose");
-    if (detailClose) {
-        detailClose.addEventListener("click", () => {
-            document.getElementById("detailModal").classList.remove("active");
+
+    // Charge dynamiquement le fichier JS de l'entité (ex: js/entities/employee.js) sur detail.html
+    async function loadEntityConfig() {
+        const entity = new URLSearchParams(window.location.search).get("entity"); // lit le paramètre ?entity=... de l'URL
+        if (!entity || !Object.prototype.hasOwnProperty.call(storage.entities, entity)) { // "in" accepterait aussi des noms hérités comme "constructor" ; hasOwnProperty ne garde que les 5 entités
+            window.location.replace("dashboard.html"); // entité inconnue ou absente : retour au tableau de bord
+            return false; // false = pas de configuration chargée
+        }
+
+        return new Promise((resolve) => { // attend que le script soit complètement chargé avant de continuer
+            const script = document.createElement("script"); // crée une balise <script>
+            script.src = "js/entities/" + entity + ".js"; // définit le chemin du fichier de configuration
+            script.onload = () => resolve(true); // CONFIG est disponible : true
+            script.onerror = () => { // sans ce gestionnaire la Promise ne se terminerait jamais si le fichier n'existe pas
+                window.location.replace("dashboard.html");
+                resolve(false);
+            };
+            document.head.appendChild(script); // ajoute le script dans le <head> pour lancer le chargement
         });
     }
 
+    // Affiche la fiche complète de l'élément dans #detailCard et branche les 4 boutons
+    function renderDetail() {
+        const id = Number(new URLSearchParams(window.location.search).get("id")); // récupère ?id=... en nombre
+        const item = storage.getById(CONFIG.entity, id); // cherche l'élément correspondant dans le localStorage
+        if (!item) { // si l'id n'existe pas (ou a été supprimé)
+            window.location.replace(CONFIG.entity + ".html"); // renvoie vers la page liste de l'entité
+            return; // stoppe l'affichage
+        }
+
+        const title = document.getElementById("detailTitle"); // titre en haut de la page
+        const card = document.getElementById("detailCard"); // conteneur de la fiche
+        if (!title || !card) return; // sécurité si l'élément est absent
+
+        // Titre : le libellé du département ou « prénom nom » de l'employé
+        const fullName = [item.firstName, item.lastName].filter(Boolean).join(" "); // assemble prénom et nom si présents
+        title.textContent = item.label || fullName || I18n.translate("common.details"); // affiche le titre
+
+        // Construction des lignes de la fiche (une ligne par colonne configurée)
+        card.innerHTML = ""; // vide la carte (utile quand on change de langue)
+        CONFIG.columns.forEach((column) => { // parcourt chaque colonne définie dans CONFIG
+            const row = document.createElement("div"); // crée une ligne de détail
+            row.className = "detail-row"; // applique la classe CSS
+
+            const label = document.createElement("span"); // libellé du champ
+            label.className = "detail-label"; // classe CSS du libellé
+            label.textContent = I18n.translate(column.key); // texte traduit de la colonne
+
+            const value = document.createElement("span"); // valeur du champ
+            value.className = "detail-value"; // classe CSS de la valeur
+            value.textContent = getCellText(item, column); // valeur traduite ou libellé lié (ref)
+
+            row.appendChild(label); // ajoute le libellé dans la ligne
+            row.appendChild(value); // ajoute la valeur dans la ligne
+            card.appendChild(row); // ajoute la ligne dans la carte
+        });
+
+        // 1. Bouton Retour : renvoie vers la liste de l'entité (ex: employee.html)
+        const backBtn = document.getElementById("backBtn"); // récupère le bouton Retour
+        if (backBtn) { // vérifie qu'il existe
+            backBtn.onclick = () => { // au clic sur Retour
+                window.location.href = CONFIG.entity + ".html"; // redirige vers la liste
+            };
+        }
+
+        // 2. Bouton Exporter PDF : capture #detailCard en PDF via html2pdf
+        const pdfBtn = document.getElementById("pdfBtn"); // récupère le bouton Exporter PDF
+        if (pdfBtn) { // vérifie qu'il existe
+            pdfBtn.onclick = () => { // au clic sur Exporter PDF
+                if (typeof html2pdf === "undefined") { // la bibliothèque vient d'internet : absente si on est hors ligne
+                    showMessage("common.pdfError", true);
+                    return;
+                }
+                html2pdf().from(card).save(CONFIG.entity + "-" + id + ".pdf"); // génère et télécharge le PDF
+            };
+        }
+
+        // 3. Bouton Modifier : renvoie vers la liste avec ?edit=id pour ouvrir le formulaire
+        const editBtn = document.getElementById("editBtn"); // récupère le bouton Modifier
+        if (editBtn) { // vérifie qu'il existe
+            editBtn.onclick = () => { // au clic sur Modifier
+                window.location.href = `${CONFIG.entity}.html?edit=${id}`; // redirige avec le paramètre edit
+            };
+        }
+
+        // 4. Bouton Supprimer : demande confirmation, supprime, affiche le message puis redirige
+        const deleteBtn = document.getElementById("deleteBtn"); // récupère le bouton Supprimer
+        if (deleteBtn) { // vérifie qu'il existe
+            deleteBtn.onclick = async () => { // au clic sur Supprimer
+                if (!(await askConfirm("common.deleteConfirm"))) return; // attend la confirmation utilisateur
+                if (!storage.remove(CONFIG.entity, id)) return; // supprime l'élément du localStorage
+                showMessage("common.deleted"); // affiche la notification de suppression
+                setTimeout(() => { // attend 1 seconde pour laisser lire le message
+                    window.location.href = CONFIG.entity + ".html"; // renvoie vers la liste
+                }, 1000);
+            };
+        }
+    }
 
     // bouton Modifier  récupère l'élément à modifier
     function Edit(id) {
@@ -584,14 +641,31 @@ document.addEventListener("DOMContentLoaded", async () => {
     if (typeof CONFIG !== "undefined") {
         buildFilters();
         Tables();
+
+        // Si l'URL contient ?edit=id (venant de detail.html), ouvre directement le formulaire
+        const editId = new URLSearchParams(window.location.search).get("edit"); // lit le paramètre ?edit=...
+        if (editId) { // si un id à modifier est présent
+            Edit(editId); // ouvre la modale pré-remplie
+            history.replaceState(null, "", window.location.pathname); // retire ?edit=... de l'URL : sans cela, F5 rouvrirait le formulaire
+        }
+
         document.addEventListener("languageChanged", () => {
             buildFilters();
             Tables();
         });
     }
+
     // Bouton « Exporter CSV »
-        const exportBtn = document.getElementById("exportBtn"); // bouton du HTML
-        if (exportBtn) { // page sans bouton : on ne fait rien
-            exportBtn.addEventListener("click", exportCSV); // au clic, on exporte
-        } 
+    const exportBtn = document.getElementById("exportBtn"); // bouton du HTML
+    if (exportBtn) { // page sans bouton : on ne fait rien
+        exportBtn.addEventListener("click", exportCSV); // au clic, on exporte
+    } 
+
+    // Page dédiée detail.html : charge la config de l'entité puis affiche la fiche
+    if (document.getElementById("detailCard")) { // vérifie qu'on est sur detail.html
+        if (await loadEntityConfig()) { // charge js/entities/<entity>.js ; false si l'entité est inconnue ou son fichier introuvable
+            renderDetail(); // affiche la fiche et branche les 4 boutons
+            document.addEventListener("languageChanged", renderDetail); // retraduit la fiche si la langue change
+        }
+    }
 });
