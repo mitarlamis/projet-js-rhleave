@@ -97,7 +97,10 @@ document.addEventListener("DOMContentLoaded", async () => {
     // Pagination : page affichée et nombre de lignes par page
     let currentPage = 1; // page affichée (la première au départ)
     const PAGE_SIZE = 5; // nombre de lignes par page
-    
+
+    // Tri : colonne triée et sens du tri
+    let sortField = null; // champ de la colonne triée (null = aucun tri)
+    let sortDir = "asc"; // sens du tri : "asc" (croissant) ou "desc" (décroissant)
 
     // Calcule et retourne le texte a affichér dans une cellule
     function getCellText(item, column) {
@@ -143,13 +146,14 @@ document.addEventListener("DOMContentLoaded", async () => {
         });
 
     }
-// Retourne les éléments filtrés (recherche + listes déroulantes)
+    // Retourne les éléments filtrés (recherche + listes déroulantes) et triés
     function getFilteredItems() {
         const searchInput = document.getElementById("searchInput");
-        const query = searchInput ? searchInput.value.trim().toLowerCase() : "";
-        const activeFilters = [...document.querySelectorAll("#filtersBar select")].filter((s) => s.value !== "");
+        const query = searchInput ? searchInput.value.trim().toLowerCase() : ""; // texte de la recherche
+        const activeFilters = [...document.querySelectorAll("#filtersBar select")].filter((s) => s.value !== ""); // listes où un choix est fait
 
-        return storage.getAll(CONFIG.entity).filter((item) => {
+        // On garde seulement les éléments qui respectent les filtres et la recherche
+        const result = storage.getAll(CONFIG.entity).filter((item) => {
             const matchFilters = activeFilters.every((select) => {
                 const filter = CONFIG.filters[select.dataset.index];
                 if (filter.test) {
@@ -165,6 +169,19 @@ document.addEventListener("DOMContentLoaded", async () => {
                 return text.includes(query);
             });
         });
+
+        // Tri : seulement si l'utilisateur a cliqué sur un en-tête
+        if (sortField) {
+            const column = CONFIG.columns.find((c) => c.field === sortField); // colonne triée
+            result.sort((a, b) => {
+                const x = String(getCellText(a, column)); // texte affiché pour a (nom du département, libellé traduit...)
+                const y = String(getCellText(b, column)); // texte affiché pour b
+                // numeric: true range 2 avant 10 ; on inverse le résultat pour l'ordre décroissant
+                return x.localeCompare(y, undefined, { numeric: true }) * (sortDir === "asc" ? 1 : -1);
+            });
+        }
+
+        return result; // le CSV et le tableau utilisent le même ordre
     }
 
 
@@ -234,36 +251,6 @@ document.addEventListener("DOMContentLoaded", async () => {
         addButton(I18n.translate("common.next"), currentPage + 1, currentPage === totalPages); // bouton Suivant
     } 
 
-        // Construit les boutons de pagination sous le tableau
-    function renderPagination(totalPages) { //totalPages = nombre total de pages
-        const pagination = document.getElementById("pagination"); // zone <div id="pagination"> du HTML
-        if (!pagination) return; // page sans pagination : on ne fait rien
-        pagination.innerHTML = ""; // vide les anciens boutons
-        if (totalPages <= 1) return; // une seule page : pas de boutons
-
-        // Crée un bouton : texte affiché, page visée, grisé ou non, page courante ou non
-        const addButton = (text, goTo, disabled = false, isActive = false) => {
-            const button = document.createElement("button"); // [AJOUT] crée le bouton
-            button.type = "button"; // évite l'envoi d'un formulaire
-            button.textContent = text; // texte du bouton
-            button.disabled = disabled; // grisé pour Précédent (page 1) et Suivant (dernière page)
-            if (isActive) button.classList.add("active"); // met en couleur la page courante
-            button.addEventListener("click", () => {
-                currentPage = goTo; // on change de page
-                Tables(); // on redessine le tableau
-            }); 
-            pagination.appendChild(button); // ajoute le bouton dans la zone
-        }; 
-
-        addButton(I18n.translate("common.previous"), currentPage - 1, currentPage === 1); // bouton Précédent
-        for (let page = 1; page <= totalPages; page++) { // un bouton par page
-            addButton(page, page, false, page === currentPage); // numéro de page
-        } 
-        addButton(I18n.translate("common.next"), currentPage + 1, currentPage === totalPages); // bouton Suivant
-    } 
-
-
-
     // Remplir le tableau à partir de la configuration de l'entité
     function Tables() {
         const tableHead = document.getElementById("tableHead");
@@ -278,6 +265,30 @@ document.addEventListener("DOMContentLoaded", async () => {
         CONFIG.columns.forEach((column) => {
             const th = document.createElement("th");
             th.textContent = I18n.translate(column.key);
+            th.dataset.sort = column.field; // rend l'en-tête cliquable (curseur du CSS)
+
+            // Flèche ▲ ou ▼ sur la colonne actuellement triée
+            if (column.field === sortField) {
+                th.classList.add(sortDir === "asc" ? "sort-asc" : "sort-desc");
+            }
+
+                // Au clic : 1er = asc, 2e = desc, 3e = annule le tri
+            th.addEventListener("click", () => {
+                if (sortField === column.field) {
+                    if (sortDir === "asc") {
+                        sortDir = "desc";
+                    } else {
+                        sortField = null; // 3e clic : annule le tri
+                        sortDir = "asc";
+                    }
+                } else {
+                    sortField = column.field;
+                    sortDir = "asc";
+                }
+                currentPage = 1; // on revient à la première page
+                Tables(); // on redessine le tableau
+            });
+
             headRow.appendChild(th);
         });
 
@@ -298,12 +309,12 @@ document.addEventListener("DOMContentLoaded", async () => {
         renderPagination(totalPages); //  dessine les boutons de pagination
         
 
-        // Lignes de données/
+        // Lignes de données
         pageItems.forEach((item) => { 
             const row = document.createElement("tr");
             CONFIG.columns.forEach((column) => {
                 const td = document.createElement("td");
-                // [AJOUT A] Utilisation de getCellText
+                // getCellText donne le texte affiché (libellés traduits, noms liés)
                 td.textContent = getCellText(item, column);
                 row.appendChild(td);
             });
