@@ -84,6 +84,11 @@ h1, h2, h3, h4, p {
     margin: 0;
 }
 
+/* L'attribut hidden doit gagner sur display: flex des .btn */
+[hidden] {
+    display: none !important;
+}
+
 ul {
     margin: 0;
     padding: 0;
@@ -108,20 +113,6 @@ img {
 ::selection {
     background: #ede9fe;
     color: var(--violet-ink);
-}
-
-/* Utilitaires d'accessibilité */
-.visually-hidden,
-.sr-only {
-    position: absolute !important;
-    width: 1px;
-    height: 1px;
-    padding: 0;
-    margin: -1px;
-    overflow: hidden;
-    clip: rect(0, 0, 0, 0);
-    white-space: nowrap;
-    border: 0;
 }
 
 /* ============================================
@@ -906,10 +897,13 @@ td:last-child {
 
 /* Boutons Voir / Modifier / Supprimer dans une ligne */
 .actions-cell {
-    display: flex;
-    justify-content: flex-end;
-    gap: 6px;
-    flex-wrap: nowrap;
+    text-align: end;
+    white-space: nowrap;
+}
+
+/* La cellule reste une vraie cellule de tableau (la bordure de ligne continue) */
+.actions-cell .btn + .btn {
+    margin-inline-start: 6px;
 }
 
 .actions-cell .btn-sm {
@@ -1146,32 +1140,6 @@ td:last-child {
     font-weight: 600;
     color: var(--text-color);
     overflow-wrap: anywhere;
-}
-
-/* La fiche garde son titre et son bouton visibles, seule la liste défile */
-#detailModal .modal-content {
-    display: flex;
-    flex-direction: column;
-    overflow: hidden;
-}
-
-#detailBody {
-    flex: 1 1 auto;
-    min-height: 0;
-    padding-inline-end: 8px;
-    margin-inline-end: -8px;
-    overflow-y: auto;
-    scrollbar-width: thin;
-    scrollbar-color: var(--border-color) transparent;
-}
-
-#detailBody::-webkit-scrollbar {
-    width: 6px;
-}
-
-#detailBody::-webkit-scrollbar-thumb {
-    background: var(--border-color);
-    border-radius: 99px;
 }
 
 .detail-actions {
@@ -1516,8 +1484,8 @@ html[dir="rtl"] .demo-accounts {
 }
 
 @media (max-width: 1000px) {
-    /* Le mail de session est masqué pour garder la navbar sur une ligne */
-    #userName {
+    /* Le mail de session est masqué dans la navbar (pas dans la sidebar) */
+    .navbar-user #userName {
         display: none;
     }
 
@@ -1800,9 +1768,6 @@ body.dark-mode .actions-cell .btn-danger {
 /* ============================================
    23. IMPRESSION
    ============================================ */
-/* ============================================
-   23. IMPRESSION
-   ============================================ */
 @media print {
     body {
         color: #000000;
@@ -1867,3 +1832,56 @@ body.dark-mode .actions-cell .btn-danger {
     align-items: start;
 }
 @media (max-width: 900px) { .leave-layout { grid-template-columns: 1fr; } }
+
+/* Bulle profil en bas de la sidebar (fond sombre) */
+.sidebar-user .user-profile-badge {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 8px 10px;
+    color: #ede9fe;
+    text-decoration: none;
+    background: rgba(255, 255, 255, 0.06);
+    border-radius: 10px;
+    transition: background-color var(--transition-fast), transform 0.15s;
+}
+
+.sidebar-user a.user-profile-badge:hover {
+    background: rgba(255, 255, 255, 0.14);
+    transform: translateY(-1px);
+}
+
+.user-avatar {
+    flex: 0 0 34px;
+    width: 34px;
+    height: 34px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.9rem;
+    font-weight: 700;
+    color: #ffffff;
+    background: linear-gradient(135deg, var(--primary-color), var(--primary-soft));
+    border-radius: 50%;
+}
+
+.user-info {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    overflow: hidden;
+    text-align: start;
+}
+
+.user-info #userName {
+    padding-inline: 0;
+    font-size: 0.82rem;
+    font-weight: 600;
+    color: #ede9fe;
+}
+
+.user-info small {
+    font-size: 0.7rem;
+    font-weight: 600;
+    color: #a78bfa;
+}

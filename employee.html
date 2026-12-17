@@ -24,8 +24,14 @@
 
             <!-- Utilisateur connecté + déconnexion -->
             <div class="sidebar-user">
-                <span id="userName"></span>
-                <button type="button" class="btn btn-danger" id="logoutBtn" data-i18n="nav.logout">Déconnexion</button>
+                <a href="#" id="userProfileBtn" class="user-profile-badge">
+                <span class="user-avatar" id="userAvatar">A</span>
+                    <span class="user-info">
+                        <span id="userName"></span>
+                        <small id="userRoleLabel"></small>
+                </span>
+                </a>
+            <button type="button" class="btn btn-danger" id="logoutBtn" data-i18n="nav.logout">Déconnexion</button>
             </div>
         </aside>
 
