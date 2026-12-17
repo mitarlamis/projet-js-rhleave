@@ -1,6 +1,6 @@
 {
   "app": {
-    "name": "Gestion RH"
+    "name": "TeamCal"
   },
   "common": {
     "add": "Ajouter",
@@ -35,7 +35,12 @@
     "export": "Exporter CSV",
     "noData": "Aucune donnée à exporter",
     "exportPdf": "Exporter PDF",
-    "unknown": "Inconnu"
+    "unknown": "Inconnu",
+    "invalidDates": "La date de fin doit être égale ou postérieure à la date de début",
+    "overlap": "Cette période chevauche un congé existant",
+    "duplicate": "Cette valeur existe déjà",
+    "deleteBlockedDepartment": "Suppression impossible : ce département contient encore des employés",
+    "deleteBlockedEmployee": "Suppression impossible : cet employé a des congés, missions ou absences"
   },
   "login": {
     "pageTitle": "Connexion - Gestion RH",
@@ -60,7 +65,9 @@
     "mission": "Missions",
     "absence": "Absences",
     "logout": "Déconnexion",
-    "dashboard": "Tableau de bord"
+    "dashboard": "Tableau de bord",
+    "profile": "Mon profil",
+    "admin": "Admin"
   },
   "dashboard": {
     "periodAll": "Toute la période",
@@ -96,9 +103,9 @@
       "exceptionnel": "Congé exceptionnel"
     },
     "leaveStatus": {
-      "en_attente": "En attente",
-      "approuvee": "Approuvée",
-      "refusee": "Refusée"
+      "pending": "En attente",
+      "approved": "Approuvée",
+      "rejected": "Refusée"
     },
     "absenceType": {
       "sickness": "Maladie",
@@ -116,9 +123,9 @@
       "marketing": "Marketing",
       "sales": "Commercial"
     },
-    "yesNo": { 
+    "yesNo": {
       "yes": "Oui",
-      "no": "Non" 
+      "no": "Non"
     }
   },
   "department": {
@@ -137,5 +144,38 @@
     "email": "Email",
     "cnie": "CNIE",
     "gender": "Sexe"
+  },
+  "leave": {
+    "id": "N°",
+    "employee": "Employé",
+    "type": "Type de congé",
+    "startDate": "Date de début",
+    "endDate": "Date de fin",
+    "status": "Statut",
+    "reason": "Motif",
+    "pending": "Demandes en attente",
+    "noPending": "Aucune demande en attente",
+    "approve": "Accepter",
+    "reject": "Refuser",
+    "approved": "Demande acceptée",
+    "rejected": "Demande refusée"
+  },
+  "mission": {
+    "id": "N°",
+    "employee": "Employé",
+    "reason": "Motif",
+    "destination": "Destination",
+    "startDate": "Date de début",
+    "endDate": "Date de fin",
+    "period": "Période"
+  },
+  "absence": {
+    "id": "N°",
+    "employee": "Employé",
+    "type": "Type",
+    "startDate": "Date de début",
+    "endDate": "Date de fin",
+    "reason": "Motif",
+    "period": "Période"
   }
 }
