@@ -10,6 +10,21 @@ document.addEventListener("DOMContentLoaded", async () => {
         window.location.replace("login.html");
         return;
     }
+
+    // Garde de page selon le rôle (admin vs user)
+    const currentPageName = window.location.pathname.split("/").pop() || "dashboard.html";
+    const userAllowedPages = ["user_leave.html", "user_absence.html", "user_mission.html", "detail.html"];
+
+    if (session.role === "user" && !userAllowedPages.includes(currentPageName)) {
+        window.location.replace("user_leave.html");
+        return;
+    }
+
+    if (session.role === "admin" && currentPageName.startsWith("user_")) {
+        window.location.replace("dashboard.html"); // l'admin n'a pas d'espace personnel
+        return;
+    }
+
     // message de confirmation affiché dans la page 
     let messageTimer; //mémorise le minuteur pour pouvoir l'annuler
 
@@ -43,10 +58,28 @@ document.addEventListener("DOMContentLoaded", async () => {
     } 
 
 
-    // Afficher l'email dans #userName
+    // Afficher l'utilisateur, sa bulle et configurer le lien "Mon profil"
     const userName = document.getElementById("userName");
+    const userAvatar = document.getElementById("userAvatar");
+    const userRoleLabel = document.getElementById("userRoleLabel");
+    const userProfileBtn = document.getElementById("userProfileBtn");
+
     if (userName) {
         userName.textContent = session.email;
+    }
+    if (userAvatar && session.email) {
+        userAvatar.textContent = session.email.charAt(0).toUpperCase();
+    }
+    if (userRoleLabel) {
+        userRoleLabel.textContent = session.role === "admin" ? "Admin" : "Mon profil";
+    }
+    if (userProfileBtn) {
+        if (session.role === "user" && session.idEmployee) {
+            userProfileBtn.href = `detail.html?entity=employee&id=${session.idEmployee}`;
+        } else {
+            userProfileBtn.removeAttribute("href");
+            userProfileBtn.style.cursor = "default";
+        }
     }
 
     // Déconnexion
@@ -62,8 +95,11 @@ document.addEventListener("DOMContentLoaded", async () => {
         });
     }
 
-    // Réinitialiser les données
+    // Réinitialiser les données (réservé à l'admin)
     const resetBtn = document.getElementById("resetBtn");
+    if (resetBtn && session.role === "user") {
+        resetBtn.hidden = true;
+    }
     if (resetBtn) {
         resetBtn.addEventListener("click", async () => {
             if (!(await askConfirm("common.resetConfirm"))) return;
@@ -104,17 +140,44 @@ document.addEventListener("DOMContentLoaded", async () => {
     let sortField = null; // champ de la colonne triée (null = aucun tri)
     let sortDir = "asc"; // sens du tri : "asc" (croissant) ou "desc" (décroissant)
 
+    // Libellé lisible d'un élément lié (département : label, employé : prénom + nom)
+    function getLinkedLabel(linked) {
+        if (!linked) return "";
+        if (linked.label) return linked.label;
+        return [linked.firstName, linked.lastName].filter(Boolean).join(" ");
+    }
+
     // Calcule et retourne le texte a affichér dans une cellule
     function getCellText(item, column) {
         const value = item[column.field];
         if (column.ref) {
             const linked = storage.getById(column.ref, value);
-            return linked ? linked.label : value;
+            return linked ? getLinkedLabel(linked) : value;
         } else if (column.list) {
             return I18n.list(value, column.list);
         } else {
             return value;
         }
+    }
+
+    // Colonnes affichées : l'utilisateur ne voit pas la colonne Employé (ce sont déjà ses données)
+    function visibleColumns() {
+        return CONFIG.columns.filter((c) => !(session.role === "user" && c.field === "idEmployee"));
+    }
+
+    // Vrai si la session peut modifier ou supprimer cet élément
+    // Admin : tout, sauf les demandes de congé qui doivent être en attente
+    // Utilisateur : ses congés en attente et ses absences
+    function canModify(item) {
+        if (!item) return false;
+        if (session.role === "admin") {
+            if (CONFIG.entity === "leave") return item.status === "pending";
+            return true;
+        }
+        return item.idEmployee === session.idEmployee && (
+            (CONFIG.entity === "leave" && item.status === "pending") ||
+            CONFIG.entity === "absence"
+        );
     }
 
     // Construit les listes déroulantes de filtre dans #filtersBar
@@ -127,6 +190,8 @@ document.addEventListener("DOMContentLoaded", async () => {
 
         //Parcourt chaque filtre configuré en récupérant sa position
         CONFIG.filters.forEach((filter, index) => {
+            if (session.role === "user" && filter.field === "idEmployee") return; // cache le filtre Employé pour l'utilisateur
+
             const select = document.createElement("select");
             select.dataset.index = index;
             select.appendChild(new Option(
@@ -135,7 +200,7 @@ document.addEventListener("DOMContentLoaded", async () => {
 
             if (filter.ref) {
                 storage.getAll(filter.ref).forEach((linked) => {
-                    select.appendChild(new Option(linked.label, linked.id));
+                    select.appendChild(new Option(getLinkedLabel(linked), linked.id));
                 });
             } else {
                 filter.options.forEach((code) => {
@@ -154,8 +219,13 @@ document.addEventListener("DOMContentLoaded", async () => {
         const query = searchInput ? searchInput.value.trim().toLowerCase() : ""; // texte de la recherche
         const activeFilters = [...document.querySelectorAll("#filtersBar select")].filter((s) => s.value !== ""); // listes où un choix est fait
 
+        // Pour l'utilisateur ("user"), on garde uniquement ses propres éléments
+        const baseItems = session.role === "user"
+            ? storage.getAll(CONFIG.entity).filter((item) => item.idEmployee === session.idEmployee)
+            : storage.getAll(CONFIG.entity);
+
         // On garde seulement les éléments qui respectent les filtres et la recherche
-        const result = storage.getAll(CONFIG.entity).filter((item) => {
+        const result = baseItems.filter((item) => {
             const matchFilters = activeFilters.every((select) => {
                 const filter = CONFIG.filters[select.dataset.index];
                 if (filter.test) {
@@ -166,7 +236,7 @@ document.addEventListener("DOMContentLoaded", async () => {
             if (!matchFilters) return false;
 
             if (!query) return true;
-            return CONFIG.columns.some((column) => {
+            return visibleColumns().some((column) => { // la recherche ignore la colonne cachée
                 const text = String(getCellText(item, column)).toLowerCase();
                 return text.includes(query);
             });
@@ -199,11 +269,11 @@ document.addEventListener("DOMContentLoaded", async () => {
         const escapeCell = (val) => `"${String(val ?? "").replace(/"/g, '""')}"`;
 
         // Ligne d'en-tête traduite
-        const headers = CONFIG.columns.map((col) => escapeCell(I18n.translate(col.key))).join(";");
+        const headers = visibleColumns().map((col) => escapeCell(I18n.translate(col.key))).join(";"); // sans colonne cachée
 
         // Lignes de données (valeurs affichées via getCellText)
         const rows = items.map((item) =>
-            CONFIG.columns.map((col) => escapeCell(getCellText(item, col))).join(";")
+            visibleColumns().map((col) => escapeCell(getCellText(item, col))).join(";")
         );
 
         // Création du fichier virtuel UTF-8 avec BOM (\uFEFF pour Excel)
@@ -233,12 +303,16 @@ document.addEventListener("DOMContentLoaded", async () => {
         if (totalPages <= 1) return; // une seule page : pas de boutons
 
         // Crée un bouton : texte affiché, page visée, grisé ou non, page courante ou non
-        const addButton = (text, goTo, disabled = false, isActive = false) => {
+        const addButton = (text, goTo, disabled = false, isActive = false, label = "") => {
             const button = document.createElement("button"); // crée le bouton
             button.type = "button"; // évite l'envoi d'un formulaire
             button.textContent = text; // texte du bouton
-            button.disabled = disabled; // grisé pour Précédent (page 1) et Suivant (dernière page)
+            button.disabled = disabled; // grisé pour la page précédente (page 1) et la page suivante (dernière page)
             if (isActive) button.classList.add("active"); // met en couleur la page courante
+            if (label) { // texte accessible / infobulle (Précédent, Suivant)
+                button.setAttribute("aria-label", label);
+                button.title = label;
+            }
             button.addEventListener("click", () => { 
                 currentPage = goTo; // on change de page
                 Tables(); // on redessine le tableau
@@ -246,11 +320,11 @@ document.addEventListener("DOMContentLoaded", async () => {
             pagination.appendChild(button); // ajoute le bouton dans la zone
         };
 
-        addButton(I18n.translate("common.previous"), currentPage - 1, currentPage === 1); // bouton Précédent
+        addButton("‹", currentPage - 1, currentPage === 1, false, I18n.translate("common.previous")); // flèche précédente
         for (let page = 1; page <= totalPages; page++) { // un bouton par page
             addButton(page, page, false, page === currentPage); // numéro de page
         } 
-        addButton(I18n.translate("common.next"), currentPage + 1, currentPage === totalPages); // bouton Suivant
+        addButton("›", currentPage + 1, currentPage === totalPages, false, I18n.translate("common.next")); // flèche suivante
     } 
 
     // Remplir le tableau à partir de la configuration de l'entité
@@ -264,7 +338,7 @@ document.addEventListener("DOMContentLoaded", async () => {
 
         // Ligne d'en-tête
         const headRow = document.createElement("tr");
-        CONFIG.columns.forEach((column) => {
+        visibleColumns().forEach((column) => {
             const th = document.createElement("th");
             th.textContent = I18n.translate(column.key);
             th.dataset.sort = column.field; // rend l'en-tête cliquable (curseur du CSS)
@@ -314,14 +388,14 @@ document.addEventListener("DOMContentLoaded", async () => {
         // Lignes de données
         pageItems.forEach((item) => { 
             const row = document.createElement("tr");
-            CONFIG.columns.forEach((column) => {
+            visibleColumns().forEach((column) => {
                 const td = document.createElement("td");
                 // getCellText donne le texte affiché (libellés traduits, noms liés)
                 td.textContent = getCellText(item, column);
                 row.appendChild(td);
             });
 
-            // créer la cellule contenant les 3 boutons (Voir, Modifier, Supprimer)
+            // créer la cellule contenant les boutons (Voir, et Modifier/Supprimer si autorisé)
             const tdActions = document.createElement("td");
             tdActions.className = "actions-cell";
 
@@ -336,27 +410,30 @@ document.addEventListener("DOMContentLoaded", async () => {
             viewBtn.innerHTML = `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path><circle cx="12" cy="12" r="3"></circle></svg>`;
             tdActions.appendChild(viewBtn);
 
-            // Bouton Modifier
-            const editBtn = document.createElement("button");
-            editBtn.type = "button";
-            editBtn.className = "btn btn-sm btn-primary";
-            editBtn.dataset.action = "edit";
-            editBtn.dataset.id = item.id;
-            editBtn.textContent = I18n.translate("common.edit");
-            // logo crayon 
-            editBtn.innerHTML = `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 3a2.828 2.828 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5L17 3z"></path></svg>`;
-            tdActions.appendChild(editBtn);
+            // L'utilisateur ne peut agir que sur ses propres congés encore "en_attente" et ses absences (jamais sur les missions)
+            if (canModify(item)) { // mêmes règles que dans Edit et Delete
+                // Bouton Modifier
+                const editBtn = document.createElement("button");
+                editBtn.type = "button";
+                editBtn.className = "btn btn-sm btn-primary";
+                editBtn.dataset.action = "edit";
+                editBtn.dataset.id = item.id;
+                editBtn.textContent = I18n.translate("common.edit");
+                // logo crayon 
+                editBtn.innerHTML = `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 3a2.828 2.828 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5L17 3z"></path></svg>`;
+                tdActions.appendChild(editBtn);
 
-            // Bouton Supprimer
-            const deleteBtn = document.createElement("button");
-            deleteBtn.type = "button";
-            deleteBtn.className = "btn btn-sm btn-danger";
-            deleteBtn.dataset.action = "delete";
-            deleteBtn.dataset.id = item.id;
-            deleteBtn.textContent = I18n.translate("common.delete");
-            //logo poubelle 
-            deleteBtn.innerHTML = `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path></svg>`;
-            tdActions.appendChild(deleteBtn);
+                // Bouton Supprimer
+                const deleteBtn = document.createElement("button");
+                deleteBtn.type = "button";
+                deleteBtn.className = "btn btn-sm btn-danger";
+                deleteBtn.dataset.action = "delete";
+                deleteBtn.dataset.id = item.id;
+                deleteBtn.textContent = I18n.translate("common.delete");
+                //logo poubelle 
+                deleteBtn.innerHTML = `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path></svg>`;
+                tdActions.appendChild(deleteBtn);
+            }
 
             // Ajouter la cellule des boutons à la fin de la ligne
             row.appendChild(tdActions);
@@ -396,8 +473,19 @@ document.addEventListener("DOMContentLoaded", async () => {
         const id = Number(new URLSearchParams(window.location.search).get("id")); // récupère ?id=... en nombre
         const item = storage.getById(CONFIG.entity, id); // cherche l'élément correspondant dans le localStorage
         if (!item) { // si l'id n'existe pas (ou a été supprimé)
-            window.location.replace(CONFIG.entity + ".html"); // renvoie vers la page liste de l'entité
+            window.location.replace(session.role === "user" ? "user_leave.html" : CONFIG.entity + ".html"); // renvoie vers la page liste
             return; // stoppe l'affichage
+        }
+
+        // Vérifie que l'utilisateur ne consulte que ses propres données
+        if (session.role === "user") {
+            const isOwner = CONFIG.entity === "employee"
+                ? item.id === session.idEmployee
+                : item.idEmployee === session.idEmployee;
+            if (!isOwner) {
+                window.location.replace("user_leave.html");
+                return;
+            }
         }
 
         const title = document.getElementById("detailTitle"); // titre en haut de la page
@@ -431,7 +519,9 @@ document.addEventListener("DOMContentLoaded", async () => {
         const backBtn = document.getElementById("backBtn"); // récupère le bouton Retour
         if (backBtn) { // vérifie qu'il existe
             backBtn.onclick = () => { // au clic sur Retour
-                window.location.href = CONFIG.entity + ".html"; // redirige vers la liste
+                window.location.href = session.role === "user"
+                    ? (CONFIG.entity === "employee" ? "user_leave.html" : `user_${CONFIG.entity}.html`)
+                    : CONFIG.entity + ".html"; // redirige vers la liste
             };
         }
 
@@ -448,35 +538,59 @@ document.addEventListener("DOMContentLoaded", async () => {
         }
 
         // 3. Bouton Modifier : renvoie vers la liste avec ?edit=id pour ouvrir le formulaire
+        // Affiché seulement si l'élément est modifiable (ex : congé en attente pour l'admin)
+        const modifiable = canModify(item);
         const editBtn = document.getElementById("editBtn"); // récupère le bouton Modifier
         if (editBtn) { // vérifie qu'il existe
-            editBtn.onclick = () => { // au clic sur Modifier
-                window.location.href = `${CONFIG.entity}.html?edit=${id}`; // redirige avec le paramètre edit
-            };
+            if (session.role === "user" || !modifiable) {
+                editBtn.hidden = true;
+            } else {
+                editBtn.onclick = () => { // au clic sur Modifier
+                    window.location.href = `${CONFIG.entity}.html?edit=${id}`; // redirige avec le paramètre edit
+                };
+            }
         }
 
         // 4. Bouton Supprimer : demande confirmation, supprime, affiche le message puis redirige
         const deleteBtn = document.getElementById("deleteBtn"); // récupère le bouton Supprimer
         if (deleteBtn) { // vérifie qu'il existe
-            deleteBtn.onclick = async () => { // au clic sur Supprimer
-                if (!(await askConfirm("common.deleteConfirm"))) return; // attend la confirmation utilisateur
-                if (!storage.remove(CONFIG.entity, id)) return; // supprime l'élément du localStorage
-                showMessage("common.deleted"); // affiche la notification de suppression
-                setTimeout(() => { // attend 1 seconde pour laisser lire le message
-                    window.location.href = CONFIG.entity + ".html"; // renvoie vers la liste
-                }, 1000);
-            };
+            if (session.role === "user" || !modifiable) {
+                deleteBtn.hidden = true;
+            } else {
+                deleteBtn.onclick = async () => { // au clic sur Supprimer
+                    if (!canModify(item)) return; // refuse si l'élément n'est plus modifiable
+                    if (!(await askConfirm("common.deleteConfirm"))) return; // attend la confirmation utilisateur
+                    if (!storage.remove(CONFIG.entity, id)) return; // supprime l'élément du localStorage
+                    showMessage("common.deleted"); // affiche la notification de suppression
+                    setTimeout(() => { // attend 1 seconde pour laisser lire le message
+                        window.location.href = CONFIG.entity + ".html"; // renvoie vers la liste
+                    }, 1000);
+                };
+            }
+        }
+
+        // Adapte la sidebar sur detail.html quand un employé consulte sa fiche
+        if (session.role === "user") {
+            const navList = document.querySelector("#sidebar nav ul");
+            if (navList) {
+                navList.innerHTML = `
+                    <li><a href="user_leave.html">${I18n.translate("nav.leave")}</a></li>
+                    <li><a href="user_absence.html">${I18n.translate("nav.absence")}</a></li>
+                    <li><a href="user_mission.html">${I18n.translate("nav.mission")}</a></li>
+                `;
+            }
         }
     }
 
     // bouton Modifier  récupère l'élément à modifier
     function Edit(id) {
         const item = storage.getById(CONFIG.entity, Number(id));
-        if (item) openForm(item);
+        if (item && canModify(item)) openForm(item); // refuse si l'utilisateur n'en a pas le droit (ex : ?edit= dans l'URL)
     }
 
     // bouton Supprimer  demande confirmation, supprime et recharge le tableau
     async function Delete(id) {
+        if (!canModify(storage.getById(CONFIG.entity, Number(id)))) return; // refuse si l'utilisateur n'en a pas le droit
         if (!(await askConfirm("common.deleteConfirm"))) return;
         if (!storage.remove(CONFIG.entity, Number(id))) return;
         Tables();
@@ -532,6 +646,11 @@ document.addEventListener("DOMContentLoaded", async () => {
 
         
         CONFIG.fields.forEach((field) => {
+            // Pour l'utilisateur, cache idEmployee et status dans le formulaire
+            if (session.role === "user" && (field.field === "idEmployee" || field.field === "status")) {
+                return;
+            }
+
             //pour chaque champ dans config fields
             const group = document.createElement("div");
             group.className = "form-group";
@@ -549,7 +668,7 @@ document.addEventListener("DOMContentLoaded", async () => {
                 if (field.ref) {
                     // verifie si liste pointe vers une autre entite
                     storage.getAll(field.ref).forEach((linked) => {
-                        input.appendChild(new Option(linked.label, linked.id));
+                        input.appendChild(new Option(getLinkedLabel(linked), linked.id));
                     });
                 } else {
                     // liste fixe definie
@@ -605,7 +724,7 @@ document.addEventListener("DOMContentLoaded", async () => {
 
     if (modal && form) {
         //vérifie que la modale et le formulaire sont présents sur la page
-        document.getElementById("addBtn").addEventListener("click", () => openForm());
+        document.getElementById("addBtn")?.addEventListener("click", () => openForm());
         document.getElementById("cancelBtn").addEventListener("click", closeForm);
 
         form.addEventListener("submit", (event) => {
@@ -614,6 +733,9 @@ document.addEventListener("DOMContentLoaded", async () => {
             const data = {};
 
             CONFIG.fields.forEach((field) => {
+                if (session.role === "user" && (field.field === "idEmployee" || field.field === "status")) {
+                    return;
+                }
                 const input = form.elements[field.field];
                 //récupère l'élément HTML du champ via son name
                 if (!validateField(field, input, input.nextElementSibling)) isValid = false;
@@ -621,6 +743,13 @@ document.addEventListener("DOMContentLoaded", async () => {
                 data[field.field] = field.ref ? Number(value) : value;
             });
             if (!isValid) return;
+
+            if (session.role === "user") {
+                data.idEmployee = session.idEmployee;
+                if (CONFIG.entity === "leave") {
+                    data.status = "pending";
+                }
+            }
 
             const isNew = editingId === null;
             const result = isNew? storage.add(CONFIG.entity, data) : storage.update(CONFIG.entity, editingId, data);
@@ -640,6 +769,12 @@ document.addEventListener("DOMContentLoaded", async () => {
     await I18n.ready;
 
     if (typeof CONFIG !== "undefined") {
+        // Cache le bouton Ajouter sur Missions pour l'utilisateur
+        const addBtn = document.getElementById("addBtn");
+        if (addBtn && session.role === "user" && CONFIG.entity === "mission") {
+            addBtn.hidden = true;
+        }
+
         buildFilters();
         Tables();
 
@@ -811,7 +946,7 @@ document.addEventListener("DOMContentLoaded", async () => {
                 },
                 {
                     key: "dashboard.pendingLeaves",
-                    value: leaves.filter((l) => l.status === "en_attente").length,
+                    value: leaves.filter((l) => l.status === "pending").length,
                     icon: `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg>`
                 },
                 {
