@@ -57,16 +57,23 @@
 
             <main>
                 <div class="page-header">
-                    <h2 id="detailTitle"></h2>
+                    <h1 id="detailTitle">Détails</h1>
                     <div class="detail-actions">
-                        <button type="button" class="btn btn-sm btn-secondary" id="backBtn" data-i18n-title="common.back" data-i18n-aria-label="common.back" title="Retour">
+                        <button type="button" class="btn btn-sm btn-secondary" id="backBtn" data-i18n-title="common.back" data-i18n-aria-label="common.back" title="Retour" aria-label="Retour">
                             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="19" y1="12" x2="5" y2="12"></line><polyline points="12 19 5 12 12 5"></polyline></svg>
                         </button>
                         <button type="button" class="btn btn-sm btn-secondary" id="pdfBtn" data-i18n-title="common.exportPdf" title="Exporter PDF">PDF</button>
-                        <button type="button" class="btn btn-sm btn-primary" id="editBtn" data-i18n-title="common.edit" data-i18n-aria-label="common.edit" title="Modifier">
+                        <!-- Approuver / Refuser : visibles seulement pour l'admin et si le statut est "en attente" -->
+                        <button type="button" class="btn btn-sm btn-success" id="approveBtn" data-i18n-title="leave.approve" data-i18n-aria-label="leave.approve" title="Approuver" aria-label="Approuver">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>
+                        </button>
+                        <button type="button" class="btn btn-sm btn-danger" id="rejectBtn" data-i18n-title="leave.reject" data-i18n-aria-label="leave.reject" title="Refuser" aria-label="Refuser">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+                        </button>
+                        <button type="button" class="btn btn-sm btn-primary" id="editBtn" data-i18n-title="common.edit" data-i18n-aria-label="common.edit" title="Modifier" aria-label="Modifier">
                             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 3a2.828 2.828 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5L17 3z"></path></svg>
                         </button>
-                        <button type="button" class="btn btn-sm btn-danger" id="deleteBtn" data-i18n-title="common.delete" data-i18n-aria-label="common.delete" title="Supprimer">
+                        <button type="button" class="btn btn-sm btn-danger" id="deleteBtn" data-i18n-title="common.delete" data-i18n-aria-label="common.delete" title="Supprimer" aria-label="Supprimer">
                             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path></svg>
                         </button>
                     </div>
@@ -84,7 +91,7 @@
     <!-- Modal de confirmation -->
     <div class="modal" id="confirmModal">
         <div class="modal-content">
-            <h3 data-i18n="common.confirmTitle">Confirmation</h3>
+            <h2 data-i18n="common.confirmTitle">Confirmation</h2>
             <p id="confirmText"></p>
             <div class="modal-actions">
                 <button type="button" class="btn btn-secondary" id="confirmNo" data-i18n="common.cancel">Annuler</button>

@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="fr" dir="ltr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mon profil</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+    <noscript>
+        <p>Activez JavaScript pour accéder à votre profil.</p>
+    </noscript>
+
+    <script>
+        // Redirige l'employé connecté vers sa propre fiche (même page que detail.html)
+        try {
+            const session = JSON.parse(localStorage.getItem("rh_session"));
+            if (session && session.role === "user" && session.idEmployee) {
+                window.location.replace("detail.html?entity=employee&id=" + session.idEmployee);
+            } else {
+                window.location.replace("login.html");
+            }
+        } catch (e) {
+            window.location.replace("login.html");
+        }
+    </script>
+</body>
+</html>

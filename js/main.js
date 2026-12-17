@@ -13,7 +13,7 @@ document.addEventListener("DOMContentLoaded", async () => {
 
     // Garde de page selon le rôle (admin vs user)
     const currentPageName = window.location.pathname.split("/").pop() || "dashboard.html";
-    const userAllowedPages = ["user_leave.html", "user_absence.html", "user_mission.html", "detail.html"];
+    const userAllowedPages = ["user_leave.html", "user_absence.html", "user_mission.html", "user_profile.html", "detail.html"];
 
     if (session.role === "user" && !userAllowedPages.includes(currentPageName)) {
         window.location.replace("user_leave.html");
@@ -75,7 +75,7 @@ document.addEventListener("DOMContentLoaded", async () => {
     }
     if (userProfileBtn) {
         if (session.role === "user" && session.idEmployee) {
-            userProfileBtn.href = `detail.html?entity=employee&id=${session.idEmployee}`;
+            userProfileBtn.href = "user_profile.html";
         } else {
             userProfileBtn.removeAttribute("href");
             userProfileBtn.style.cursor = "default";
@@ -134,7 +134,7 @@ document.addEventListener("DOMContentLoaded", async () => {
 
     // Pagination : page affichée et nombre de lignes par page
     let currentPage = 1; // page affichée (la première au départ)
-    const PAGE_SIZE = 5; // nombre de lignes par page
+    let pageSize = 10; // nombre de lignes par page (10, 25 ou 50)
 
     // Tri : colonne triée et sens du tri
     let sortField = null; // champ de la colonne triée (null = aucun tri)
@@ -154,7 +154,10 @@ document.addEventListener("DOMContentLoaded", async () => {
             const linked = storage.getById(column.ref, value);
             return linked ? getLinkedLabel(linked) : value;
         } else if (column.list) {
-            return I18n.list(value, column.list);
+            let code = value;
+            // Absence / congé sans statut : on affiche "En attente"
+            if (column.list === "leaveStatus" && !code) code = "pending";
+            return I18n.list(code, column.list);
         } else {
             return value;
         }
@@ -163,6 +166,20 @@ document.addEventListener("DOMContentLoaded", async () => {
     // Colonnes affichées : l'utilisateur ne voit pas la colonne Employé (ce sont déjà ses données)
     function visibleColumns() {
         return CONFIG.columns.filter((c) => !(session.role === "user" && c.field === "idEmployee"));
+    }
+
+    // Statut d'un élément : les anciennes absences sans statut sont "en attente"
+    function getStatus(item) {
+        if (!item) return "";
+        if (item.status) return item.status;
+        return CONFIG.entity === "absence" ? "pending" : "";
+    }
+
+    // Vrai si l'admin peut approuver / refuser cet élément (congé ou absence en attente)
+    function canApprove(item) {
+        if (!item || session.role !== "admin") return false;
+        if (CONFIG.entity !== "leave" && CONFIG.entity !== "absence") return false;
+        return getStatus(item) === "pending";
     }
 
     // Vrai si la session peut modifier ou supprimer cet élément
@@ -300,6 +317,23 @@ document.addEventListener("DOMContentLoaded", async () => {
         const pagination = document.getElementById("pagination"); // zone <div id="pagination"> du HTML
         if (!pagination) return; // page sans pagination : on ne fait rien
         pagination.innerHTML = ""; // vide les anciens boutons
+
+        // Liste déroulante : nombre de lignes par page (10, 25 ou 50)
+        const sizeSelect = document.createElement("select");
+        sizeSelect.className = "page-size";
+        sizeSelect.title = I18n.translate("common.perPage");
+        sizeSelect.setAttribute("aria-label", I18n.translate("common.perPage"));
+        [10, 25, 50].forEach((size) => {
+            sizeSelect.appendChild(new Option(size, size));
+        });
+        sizeSelect.value = String(pageSize);
+        sizeSelect.addEventListener("change", () => {
+            pageSize = Number(sizeSelect.value); // nouvelle taille de page
+            currentPage = 1; // on revient à la première page
+            Tables(); // on redessine le tableau
+        });
+        pagination.appendChild(sizeSelect);
+
         if (totalPages <= 1) return; // une seule page : pas de boutons
 
         // Crée un bouton : texte affiché, page visée, grisé ou non, page courante ou non
@@ -378,10 +412,10 @@ document.addEventListener("DOMContentLoaded", async () => {
         const items = getFilteredItems(); 
 
         //  Pagination : on ne garde que les lignes de la page courante
-        const totalPages = Math.max(1, Math.ceil(items.length / PAGE_SIZE)); //  nombre de pages (au moins 1)
+        const totalPages = Math.max(1, Math.ceil(items.length / pageSize)); //  nombre de pages (au moins 1)
         if (currentPage > totalPages) currentPage = totalPages; //si la dernière page se vide (suppression, filtre), on recule
-        const start = (currentPage - 1) * PAGE_SIZE; // position de la première ligne de la page
-        const pageItems = items.slice(start, start + PAGE_SIZE); //  les lignes de la page courante
+        const start = (currentPage - 1) * pageSize; // position de la première ligne de la page
+        const pageItems = items.slice(start, start + pageSize); //  les lignes de la page courante
         renderPagination(totalPages); //  dessine les boutons de pagination
         
 
@@ -405,10 +439,37 @@ document.addEventListener("DOMContentLoaded", async () => {
             viewBtn.className = "btn btn-sm btn-secondary";
             viewBtn.dataset.action = "view";
             viewBtn.dataset.id = item.id;
+            viewBtn.setAttribute("aria-label", I18n.translate("common.details"));
+            viewBtn.title = I18n.translate("common.details");
             viewBtn.textContent = I18n.translate("common.details");
             //logo oeil
             viewBtn.innerHTML = `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path><circle cx="12" cy="12" r="3"></circle></svg>`;
             tdActions.appendChild(viewBtn);
+
+            // Boutons Approuver / Refuser : admin uniquement, si le statut est "en attente"
+            if (canApprove(item)) {
+                // Bouton Approuver (coche verte)
+                const approveBtn = document.createElement("button");
+                approveBtn.type = "button";
+                approveBtn.className = "btn btn-sm btn-success";
+                approveBtn.dataset.action = "approve";
+                approveBtn.dataset.id = item.id;
+                approveBtn.setAttribute("aria-label", I18n.translate("leave.approve"));
+                approveBtn.title = I18n.translate("leave.approve");
+                approveBtn.innerHTML = `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>`;
+                tdActions.appendChild(approveBtn);
+
+                // Bouton Refuser (croix rouge)
+                const rejectBtn = document.createElement("button");
+                rejectBtn.type = "button";
+                rejectBtn.className = "btn btn-sm btn-danger";
+                rejectBtn.dataset.action = "reject";
+                rejectBtn.dataset.id = item.id;
+                rejectBtn.setAttribute("aria-label", I18n.translate("leave.reject"));
+                rejectBtn.title = I18n.translate("leave.reject");
+                rejectBtn.innerHTML = `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>`;
+                tdActions.appendChild(rejectBtn);
+            }
 
             // L'utilisateur ne peut agir que sur ses propres congés encore "en_attente" et ses absences (jamais sur les missions)
             if (canModify(item)) { // mêmes règles que dans Edit et Delete
@@ -418,6 +479,8 @@ document.addEventListener("DOMContentLoaded", async () => {
                 editBtn.className = "btn btn-sm btn-primary";
                 editBtn.dataset.action = "edit";
                 editBtn.dataset.id = item.id;
+                editBtn.setAttribute("aria-label", I18n.translate("common.edit"));
+                editBtn.title = I18n.translate("common.edit");
                 editBtn.textContent = I18n.translate("common.edit");
                 // logo crayon 
                 editBtn.innerHTML = `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 3a2.828 2.828 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5L17 3z"></path></svg>`;
@@ -429,6 +492,8 @@ document.addEventListener("DOMContentLoaded", async () => {
                 deleteBtn.className = "btn btn-sm btn-danger";
                 deleteBtn.dataset.action = "delete";
                 deleteBtn.dataset.id = item.id;
+                deleteBtn.setAttribute("aria-label", I18n.translate("common.delete"));
+                deleteBtn.title = I18n.translate("common.delete");
                 deleteBtn.textContent = I18n.translate("common.delete");
                 //logo poubelle 
                 deleteBtn.innerHTML = `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path></svg>`;
@@ -537,6 +602,19 @@ document.addEventListener("DOMContentLoaded", async () => {
             };
         }
 
+        // 2 bis. Boutons Approuver / Refuser : admin + statut "en attente" uniquement
+        const approveBtn = document.getElementById("approveBtn");
+        const rejectBtn = document.getElementById("rejectBtn");
+        const approvable = canApprove(item); // vrai seulement pour un congé / une absence "pending" vu par l'admin
+        if (approveBtn) {
+            approveBtn.hidden = !approvable; // caché si l'élément n'est pas en attente
+            approveBtn.onclick = () => changeStatus(id, "approved");
+        }
+        if (rejectBtn) {
+            rejectBtn.hidden = !approvable;
+            rejectBtn.onclick = () => changeStatus(id, "rejected");
+        }
+
         // 3. Bouton Modifier : renvoie vers la liste avec ?edit=id pour ouvrir le formulaire
         // Affiché seulement si l'élément est modifiable (ex : congé en attente pour l'admin)
         const modifiable = canModify(item);
@@ -597,6 +675,23 @@ document.addEventListener("DOMContentLoaded", async () => {
         showMessage("common.deleted");
     }
 
+    // Bouton Approuver / Refuser : change le statut puis rafraîchit la page
+    function changeStatus(id, newStatus) {
+        const item = storage.getById(CONFIG.entity, Number(id));
+        if (!canApprove(item)) return; // sécurité : admin + statut "pending" uniquement
+
+        if (!storage.update(CONFIG.entity, Number(id), { status: newStatus })) {
+            showMessage("common.saveError", true);
+            return;
+        }
+
+        // Sur detail.html on redessine la fiche, sinon on redessine le tableau
+        if (document.getElementById("detailCard")) renderDetail();
+        else Tables();
+
+        showMessage(newStatus === "approved" ? "leave.approved" : "leave.rejected");
+    }
+
     // ecoute sur #tableBody  pour les 3 boutons
     const tableBody = document.getElementById("tableBody");
     if (tableBody) {
@@ -613,6 +708,10 @@ document.addEventListener("DOMContentLoaded", async () => {
                 Edit(id);
             } else if (action === "delete") {
                 Delete(id);
+            } else if (action === "approve") {
+                changeStatus(id, "approved");
+            } else if (action === "reject") {
+                changeStatus(id, "rejected");
             }
         });
     }
@@ -746,7 +845,8 @@ document.addEventListener("DOMContentLoaded", async () => {
 
             if (session.role === "user") {
                 data.idEmployee = session.idEmployee;
-                if (CONFIG.entity === "leave") {
+                // Une demande créée par un employé est toujours "en attente"
+                if (CONFIG.entity === "leave" || CONFIG.entity === "absence") {
                     data.status = "pending";
                 }
             }

@@ -25,14 +25,14 @@
             <!-- Utilisateur connecté + déconnexion -->
             <div class="sidebar-user">
                 <a href="#" id="userProfileBtn" class="user-profile-badge">
-                <span class="user-avatar" id="userAvatar">A</span>
+                    <span class="user-avatar" id="userAvatar">A</span>
                     <span class="user-info">
                         <span id="userName"></span>
                         <small id="userRoleLabel"></small>
-                </span>
+                    </span>
                 </a>
-            <button type="button" class="btn btn-danger" id="logoutBtn" data-i18n="nav.logout">Déconnexion</button>
-</div>
+                <button type="button" class="btn btn-danger" id="logoutBtn" data-i18n="nav.logout">Déconnexion</button>
+            </div>
         </aside>
 
         <div class="content">
@@ -57,28 +57,44 @@
 
             <main>
                 <div class="page-header">
-                    <h2 data-i18n="nav.dashboard">Tableau de bord</h2>
+                    <h1 data-i18n="nav.dashboard">Tableau de bord</h1>
                 </div>
+
                 <div class="filters-bar">
-    <select id="periodFilter">
-        <option value="all" data-i18n="dashboard.periodAll"></option>
-        <option value="day" data-i18n="dashboard.day"></option>
-        <option value="week" data-i18n="dashboard.week"></option>
-        <option value="month" data-i18n="dashboard.month"></option>
-        <option value="year" data-i18n="dashboard.year"></option>
-    </select>
-    <select id="categoryFilter"></select>
-</div>
+                    <select id="periodFilter">
+                        <option value="all" data-i18n="dashboard.periodAll">Toute la période</option>
+                        <option value="day" data-i18n="dashboard.day">Aujourd'hui</option>
+                        <option value="week" data-i18n="dashboard.week">7 derniers jours</option>
+                        <option value="month" data-i18n="dashboard.month">Ce mois</option>
+                        <option value="year" data-i18n="dashboard.year">Cette année</option>
+                    </select>
+                    <select id="categoryFilter"></select>
+                </div>
 
-<div class="kpi-grid" id="kpiGrid"></div>
+                <div class="kpi-grid" id="kpiGrid"></div>
 
-<div class="charts-grid">
-    <div class="chart-container"><h3 data-i18n="dashboard.chartDept"></h3><div class="chart-box"><canvas id="chartDept"></canvas></div></div>
-    <div class="chart-container"><h3 data-i18n="dashboard.chartGender"></h3><div class="chart-box"><canvas id="chartGender"></canvas></div></div>
-    <div class="chart-container"><h3 data-i18n="dashboard.chartPosition"></h3><div class="chart-box"><canvas id="chartPosition"></canvas></div></div>
-    <div class="chart-container"><h3 data-i18n="dashboard.chartLeave"></h3><div class="chart-box"><canvas id="chartLeave"></canvas></div></div>
-    <div class="chart-container"><h3 data-i18n="dashboard.chartAbsence"></h3><div class="chart-box"><canvas id="chartAbsence"></canvas></div></div>
-</div>
+                <div class="charts-grid">
+                    <div class="chart-container">
+                        <h2 data-i18n="dashboard.chartDept">Employés par département</h2>
+                        <div class="chart-box"><canvas id="chartDept"></canvas></div>
+                    </div>
+                    <div class="chart-container">
+                        <h2 data-i18n="dashboard.chartGender">Répartition par genre</h2>
+                        <div class="chart-box"><canvas id="chartGender"></canvas></div>
+                    </div>
+                    <div class="chart-container">
+                        <h2 data-i18n="dashboard.chartPosition">Employés par poste</h2>
+                        <div class="chart-box"><canvas id="chartPosition"></canvas></div>
+                    </div>
+                    <div class="chart-container">
+                        <h2 data-i18n="dashboard.chartLeave">Congés par mois</h2>
+                        <div class="chart-box"><canvas id="chartLeave"></canvas></div>
+                    </div>
+                    <div class="chart-container">
+                        <h2 data-i18n="dashboard.chartAbsence">Absences par type</h2>
+                        <div class="chart-box"><canvas id="chartAbsence"></canvas></div>
+                    </div>
+                </div>
             </main>
         </div>
     </div>
@@ -89,7 +105,7 @@
     <!-- Modal de confirmation -->
     <div class="modal" id="confirmModal">
         <div class="modal-content">
-            <h3 data-i18n="common.confirmTitle">Confirmation</h3>
+            <h2 data-i18n="common.confirmTitle">Confirmation</h2>
             <p id="confirmText"></p>
             <div class="modal-actions">
                 <button type="button" class="btn btn-secondary" id="confirmNo" data-i18n="common.cancel">Annuler</button>

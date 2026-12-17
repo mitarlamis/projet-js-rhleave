@@ -32,6 +32,7 @@
     "allFilter": "Tous",
     "previous": "Précédent",
     "next": "Suivant",
+    "perPage": "Éléments par page",
     "export": "Exporter CSV",
     "noData": "Aucune donnée à exporter",
     "exportPdf": "Exporter PDF",
@@ -155,9 +156,9 @@
     "reason": "Motif",
     "pending": "Demandes en attente",
     "noPending": "Aucune demande en attente",
-    "approve": "Accepter",
+    "approve": "Approuver",
     "reject": "Refuser",
-    "approved": "Demande acceptée",
+    "approved": "Demande approuvée",
     "rejected": "Demande refusée"
   },
   "mission": {

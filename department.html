@@ -57,13 +57,13 @@
 
             <main>
                 <div class="page-header">
-                    <h2 data-i18n="nav.department">Départements</h2>
+                    <h1 data-i18n="nav.department">Départements</h1>
                     <div>
                         <button type="button" class="btn btn-secondary" id="exportBtn" data-i18n="common.export">Exporter CSV</button>
                         <button type="button" class="btn btn-primary" id="addBtn" data-i18n="common.add">Ajouter</button>
                     </div>
                 </div>
-                <div class="filters-bar" id="filtersBar"> 
+                <div class="filters-bar" id="filtersBar">
                     <input type="search" id="searchInput" class="search-bar" placeholder="Rechercher" data-i18n-placeholder="common.search">
                 </div>
                 <div class="table-container">
@@ -81,7 +81,7 @@
     <!-- Formulaire Ajouter / Modifier -->
     <div class="modal" id="formModal">
         <div class="modal-content">
-            <h3 id="formTitle">Ajouter</h3>
+            <h2 id="formTitle">Ajouter</h2>
             <form id="entityForm" novalidate>
                 <div id="formFields"></div>
                 <div class="modal-actions">
@@ -98,7 +98,7 @@
     <!-- Modal de confirmation -->
     <div class="modal" id="confirmModal">
         <div class="modal-content">
-            <h3 data-i18n="common.confirmTitle">Confirmation</h3>
+            <h2 data-i18n="common.confirmTitle">Confirmation</h2>
             <p id="confirmText"></p>
             <div class="modal-actions">
                 <button type="button" class="btn btn-secondary" id="confirmNo" data-i18n="common.cancel">Annuler</button>
@@ -110,7 +110,7 @@
     <!-- Modal Détails -->
     <div class="modal" id="detailModal">
         <div class="modal-content">
-            <h3 id="detailTitle">Détails</h3>
+            <h2 id="detailTitle">Détails</h2>
             <div class="detail-card" id="detailBody"></div>
             <div class="modal-actions">
                 <button type="button" class="btn btn-secondary" id="detailClose" data-i18n="common.back">Retour</button>
