@@ -149,6 +149,7 @@ document.addEventListener("DOMContentLoaded", async () => {
 
     // Calcule et retourne le texte a affichér dans une cellule
     function getCellText(item, column) {
+        if (column.value) return column.value(item); // colonne calculée 
         const value = item[column.field];
         if (column.ref) {
             const linked = storage.getById(column.ref, value);

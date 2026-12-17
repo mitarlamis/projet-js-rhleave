@@ -133,7 +133,8 @@
     "id": "N°",
     "label": "Libellé",
     "status": "Statut",
-    "hasEmployees": "Avec employés"
+    "hasEmployees": "Avec employés",
+    "employeeCount": "Nombre d'employés"
   },
   "employee": {
     "id": "N°",
