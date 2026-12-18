@@ -908,15 +908,16 @@ document.addEventListener("DOMContentLoaded", async () => {
     // TABLEAU DE BORD (dashboard.html)
     // ============================================================
     if (document.getElementById("kpiGrid")) { // ne s'exécute que sur dashboard.html (CONFIG n'existe pas ici)
-        // Palette bleu nuit + sable (sobre, corporate) pour les graphiques
-        const PALETTE = ["#1e3a5f", "#2f6f8f", "#4ca3a3", "#8fc1b5", "#e0b872", "#d9825b", "#7a8b99", "#b8c4cc"];
+        // Palette mauve + bordeaux, harmonisée avec le thème violet du site
+        // (6 teintes de la maquette + 2 nuances dérivées pour les 8 postes)
+        const PALETTE = ["#4A2545", "#9B2C4A", "#8E5F9E", "#C9748F", "#D9C2D6", "#6B5B7B", "#B98AA8", "#7A4A68"];
 
         if (typeof Chart !== "undefined") {
             Chart.defaults.font.family = '"Segoe UI", system-ui, sans-serif'; // même police que le site
             Chart.defaults.font.size = 12;
-            Chart.defaults.color = "#2f6f8f";                  // texte des axes
-            Chart.defaults.borderColor = "#e3e9ef";            // grille très claire
-            Chart.defaults.plugins.tooltip.backgroundColor = "#1e3a5f"; // infobulle bleu nuit
+            Chart.defaults.color = "#6B5B7B";                  // texte des axes
+            Chart.defaults.borderColor = "#ECE7EE";            // grille très claire
+            Chart.defaults.plugins.tooltip.backgroundColor = "#4A2545"; // infobulle mauve foncé
             Chart.defaults.plugins.tooltip.padding = 10;
             Chart.defaults.plugins.tooltip.cornerRadius = 8;
             Chart.defaults.plugins.legend.labels.usePointStyle = true;  // légende en pastilles rondes
@@ -1128,8 +1129,8 @@ document.addEventListener("DOMContentLoaded", async () => {
                         datasets: [{
                             label: I18n.translate("nav.employee"),
                             data: Object.values(countsDept),
-                            backgroundColor: "#2f6f8f",
-                            borderColor: "#1e3a5f",
+                            backgroundColor: "#9B2C4A",
+                            borderColor: "#9B2C4A",
                             borderWidth: 1,
                             borderRadius: 8,
                             maxBarThickness: 40
@@ -1159,9 +1160,10 @@ document.addEventListener("DOMContentLoaded", async () => {
                         labels: Object.keys(countsGender),
                         datasets: [{
                             data: Object.values(countsGender),
-                            backgroundColor: PALETTE,
+                            // Donut : Homme en mauve foncé, Femme avec la couleur du Commercial
+                            backgroundColor: ["#4A2545", "#7A4A68"],
                             borderWidth: 2,
-                            borderColor: "#fff"
+                            borderColor: "#FFFFFF"
                         }]
                     },
                     options: {
@@ -1186,7 +1188,7 @@ document.addEventListener("DOMContentLoaded", async () => {
                             data: Object.values(countsPos),
                             backgroundColor: PALETTE,
                             borderWidth: 2,
-                            borderColor: "#fff"
+                            borderColor: "#FFFFFF"
                         }]
                     },
                     options: {
@@ -1213,10 +1215,10 @@ document.addEventListener("DOMContentLoaded", async () => {
                         datasets: [{
                             label: I18n.translate("nav.leave"),
                             data: Object.values(countsLeave),
-                            borderColor: "#1e3a5f",
-                            backgroundColor: "rgba(30, 58, 95, 0.12)",
-                            pointBackgroundColor: "#e0b872",
-                            pointBorderColor: "#1e3a5f",
+                            borderColor: "#9B2C4A",
+                            backgroundColor: "rgba(155, 44, 74, 0.12)",
+                            pointBackgroundColor: "#D9C2D6",
+                            pointBorderColor: "#9B2C4A",
                             tension: 0.35,
                             fill: true,
                             pointRadius: 3
@@ -1247,10 +1249,10 @@ document.addEventListener("DOMContentLoaded", async () => {
                         datasets: [{
                             label: I18n.translate("nav.absence"),
                             data: Object.values(countsAbs),
-                            borderColor: "#2f6f8f",
-                            backgroundColor: "rgba(47, 111, 143, 0.14)",
-                            pointBackgroundColor: "#e0b872",
-                            pointBorderColor: "#2f6f8f",
+                            borderColor: "#8E5F9E",
+                            backgroundColor: "rgba(142, 95, 158, 0.16)",
+                            pointBackgroundColor: "#D9C2D6",
+                            pointBorderColor: "#8E5F9E",
                             pointRadius: 3
                         }]
                     },
