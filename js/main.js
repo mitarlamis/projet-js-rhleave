@@ -149,7 +149,6 @@ document.addEventListener("DOMContentLoaded", async () => {
 
     // Calcule et retourne le texte a affichér dans une cellule
     function getCellText(item, column) {
-        if (column.value) return column.value(item); // colonne calculée 
         const value = item[column.field];
         if (column.ref) {
             const linked = storage.getById(column.ref, value);
@@ -184,12 +183,12 @@ document.addEventListener("DOMContentLoaded", async () => {
     }
 
     // Vrai si la session peut modifier ou supprimer cet élément
-    // Admin : tout, sauf les demandes de congé qui doivent être en attente
+    // Admin : jamais pour les congés et absences (il peut seulement consulter et approuver / refuser)
     // Utilisateur : ses congés en attente et ses absences
     function canModify(item) {
         if (!item) return false;
         if (session.role === "admin") {
-            if (CONFIG.entity === "leave") return item.status === "pending";
+            if (CONFIG.entity === "leave" || CONFIG.entity === "absence") return false;
             return true;
         }
         return item.idEmployee === session.idEmployee && (
@@ -909,15 +908,15 @@ document.addEventListener("DOMContentLoaded", async () => {
     // TABLEAU DE BORD (dashboard.html)
     // ============================================================
     if (document.getElementById("kpiGrid")) { // ne s'exécute que sur dashboard.html (CONFIG n'existe pas ici)
-        // Palette violette + couleurs complémentaires pour les camemberts
-        const PALETTE = ["#7c3aed", "#a78bfa", "#f472b6", "#38bdf8", "#34d399", "#fbbf24", "#fb7185", "#818cf8"];
+        // Palette bleu nuit + sable (sobre, corporate) pour les graphiques
+        const PALETTE = ["#1e3a5f", "#2f6f8f", "#4ca3a3", "#8fc1b5", "#e0b872", "#d9825b", "#7a8b99", "#b8c4cc"];
 
         if (typeof Chart !== "undefined") {
             Chart.defaults.font.family = '"Segoe UI", system-ui, sans-serif'; // même police que le site
             Chart.defaults.font.size = 12;
-            Chart.defaults.color = "#6b21a8";                  // texte des axes
-            Chart.defaults.borderColor = "#f3e8ff";            // grille très claire
-            Chart.defaults.plugins.tooltip.backgroundColor = "#2e1065"; // infobulle violet foncé
+            Chart.defaults.color = "#2f6f8f";                  // texte des axes
+            Chart.defaults.borderColor = "#e3e9ef";            // grille très claire
+            Chart.defaults.plugins.tooltip.backgroundColor = "#1e3a5f"; // infobulle bleu nuit
             Chart.defaults.plugins.tooltip.padding = 10;
             Chart.defaults.plugins.tooltip.cornerRadius = 8;
             Chart.defaults.plugins.legend.labels.usePointStyle = true;  // légende en pastilles rondes
@@ -1129,8 +1128,8 @@ document.addEventListener("DOMContentLoaded", async () => {
                         datasets: [{
                             label: I18n.translate("nav.employee"),
                             data: Object.values(countsDept),
-                            backgroundColor: "#8b5cf6",
-                            borderColor: "#7c3aed",
+                            backgroundColor: "#2f6f8f",
+                            borderColor: "#1e3a5f",
                             borderWidth: 1,
                             borderRadius: 8,
                             maxBarThickness: 40
@@ -1214,8 +1213,10 @@ document.addEventListener("DOMContentLoaded", async () => {
                         datasets: [{
                             label: I18n.translate("nav.leave"),
                             data: Object.values(countsLeave),
-                            borderColor: "#7c3aed",
-                            backgroundColor: "rgba(124,58,237,0.12)",
+                            borderColor: "#1e3a5f",
+                            backgroundColor: "rgba(30, 58, 95, 0.12)",
+                            pointBackgroundColor: "#e0b872",
+                            pointBorderColor: "#1e3a5f",
                             tension: 0.35,
                             fill: true,
                             pointRadius: 3
@@ -1246,8 +1247,10 @@ document.addEventListener("DOMContentLoaded", async () => {
                         datasets: [{
                             label: I18n.translate("nav.absence"),
                             data: Object.values(countsAbs),
-                            borderColor: "#7c3aed",
-                            backgroundColor: "rgba(124,58,237,0.12)",
+                            borderColor: "#2f6f8f",
+                            backgroundColor: "rgba(47, 111, 143, 0.14)",
+                            pointBackgroundColor: "#e0b872",
+                            pointBorderColor: "#2f6f8f",
                             pointRadius: 3
                         }]
                     },

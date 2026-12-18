@@ -1243,22 +1243,23 @@ td:last-child {
     margin-bottom: 22px;
 }
 
+/* Thème du tableau de bord : bleu nuit #1e3a5f + sable #e0b872 */
 .kpi-card {
     display: flex;
     flex-direction: column;
     align-items: flex-start;
     padding: 20px;
     background: var(--card-bg);
-    border: 1px solid var(--border-color);
-    border-top: 3px solid var(--primary-soft);
+    border: 1px solid #d9e3ea;
+    border-top: 3px solid #1e3a5f;
     border-radius: var(--border-radius-lg);
-    box-shadow: var(--shadow-sm);
+    box-shadow: 0 1px 3px rgba(30, 58, 95, 0.08);
     transition: transform var(--transition-fast), box-shadow var(--transition-fast);
 }
 
 .kpi-card:hover {
     transform: translateY(-2px);
-    box-shadow: var(--shadow-md);
+    box-shadow: 0 4px 12px rgba(30, 58, 95, 0.14);
 }
 
 .kpi-card h3 {
@@ -1267,7 +1268,7 @@ td:last-child {
     font-weight: 700;
     text-transform: uppercase;
     letter-spacing: 0.08em;
-    color: var(--text-muted);
+    color: #2f6f8f;
 }
 
 .kpi-card .value {
@@ -1275,7 +1276,7 @@ td:last-child {
     font-weight: 700;
     line-height: 1.1;
     letter-spacing: -0.5px;
-    color: var(--primary-color);
+    color: #1e3a5f;
 }
 
 /* ============================================
@@ -1290,9 +1291,9 @@ td:last-child {
 .chart-container {
     padding: 20px;
     background: var(--card-bg);
-    border: 1px solid var(--border-color);
+    border: 1px solid #d9e3ea;
     border-radius: var(--border-radius-lg);
-    box-shadow: var(--shadow-sm);
+    box-shadow: 0 1px 3px rgba(30, 58, 95, 0.08);
 }
 
 .chart-container h2,
@@ -1300,7 +1301,7 @@ td:last-child {
     margin-bottom: 14px;
     font-size: 1rem;
     font-weight: 700;
-    color: var(--text-color);
+    color: #1e3a5f;
 }
 .kpi-header {
     display: flex;
@@ -1320,8 +1321,8 @@ td:last-child {
     width: 36px;
     height: 36px;
     border-radius: 10px;
-    color: var(--primary-color);
-    background-color: var(--hover-bg);
+    color: #1e3a5f;
+    background-color: rgba(224, 184, 114, 0.28);
     flex-shrink: 0;
 }
 .chart-box {
