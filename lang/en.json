@@ -40,7 +40,8 @@
     "overlap": "Date overlap",
     "duplicate": "This item already exists",
     "deleteBlockedDepartment": "Cannot delete a department that has employees",
-    "deleteBlockedEmployee": "Cannot delete this employee because related records exist"
+    "deleteBlockedEmployee": "Cannot delete this employee because related records exist",
+    "perPage": "Items per page"
   },
   "login": {
     "pageTitle": "Login - TeamCal",
@@ -84,8 +85,8 @@
     "chartDept": "Employees by department",
     "chartGender": "Employees by gender",
     "chartPosition": "Employees by position",
-    "chartLeave": "Leaves by status",
-    "chartAbsence": "Absences by type"
+    "chartAbsence": "Absences by type",
+    "chartLeave": "Leaves by month"
   },
   "lists": {
     "gender": {
@@ -132,7 +133,8 @@
     "id": "Department ID",
     "label": "Department name",
     "status": "Status",
-    "hasEmployees": "This department contains employees"
+    "hasEmployees": "This department contains employees",
+    "employeeCount": "Number of employees"
   },
   "employee": {
     "id": "Employee ID",

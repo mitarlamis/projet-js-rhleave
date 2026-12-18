@@ -149,6 +149,7 @@ document.addEventListener("DOMContentLoaded", async () => {
 
     // Calcule et retourne le texte a affichér dans une cellule
     function getCellText(item, column) {
+        if (column.value) return column.value(item); // colonne calculée (ex: employeeCount)
         const value = item[column.field];
         if (column.ref) {
             const linked = storage.getById(column.ref, value);
@@ -230,6 +231,7 @@ document.addEventListener("DOMContentLoaded", async () => {
         });
 
     }
+
     // Retourne les éléments filtrés (recherche + listes déroulantes) et triés
     function getFilteredItems() {
         const searchInput = document.getElementById("searchInput");
@@ -309,9 +311,6 @@ document.addEventListener("DOMContentLoaded", async () => {
     }
 
 
-
-
-
     // Construit les boutons de pagination sous le tableau
     function renderPagination(totalPages) { // totalPages = nombre total de pages
         const pagination = document.getElementById("pagination"); // zone <div id="pagination"> du HTML
@@ -382,7 +381,7 @@ document.addEventListener("DOMContentLoaded", async () => {
                 th.classList.add(sortDir === "asc" ? "sort-asc" : "sort-desc");
             }
 
-                // Au clic : 1er = asc, 2e = desc, 3e = annule le tri
+            // Au clic : 1er = asc, 2e = desc, 3e = annule le tri
             th.addEventListener("click", () => {
                 if (sortField === column.field) {
                     if (sortDir === "asc") {
@@ -411,12 +410,12 @@ document.addEventListener("DOMContentLoaded", async () => {
 
         const items = getFilteredItems(); 
 
-        //  Pagination : on ne garde que les lignes de la page courante
-        const totalPages = Math.max(1, Math.ceil(items.length / pageSize)); //  nombre de pages (au moins 1)
+        // Pagination : on ne garde que les lignes de la page courante
+        const totalPages = Math.max(1, Math.ceil(items.length / pageSize)); // nombre de pages (au moins 1)
         if (currentPage > totalPages) currentPage = totalPages; //si la dernière page se vide (suppression, filtre), on recule
         const start = (currentPage - 1) * pageSize; // position de la première ligne de la page
-        const pageItems = items.slice(start, start + pageSize); //  les lignes de la page courante
-        renderPagination(totalPages); //  dessine les boutons de pagination
+        const pageItems = items.slice(start, start + pageSize); // les lignes de la page courante
+        renderPagination(totalPages); // dessine les boutons de pagination
         
 
         // Lignes de données
@@ -424,12 +423,12 @@ document.addEventListener("DOMContentLoaded", async () => {
             const row = document.createElement("tr");
             visibleColumns().forEach((column) => {
                 const td = document.createElement("td");
-                // getCellText donne le texte affiché (libellés traduits, noms liés)
+                // getCellText donne le texte affiché (libellés traduits, noms liés, colonnes calculées)
                 td.textContent = getCellText(item, column);
                 row.appendChild(td);
             });
 
-            // créer la cellule contenant les boutons (Voir, et Modifier/Supprimer si autorisé)
+            // créer la cellule contenant les boutons (Voir, Approuver/Refuser, et Modifier/Supprimer si autorisé)
             const tdActions = document.createElement("td");
             tdActions.className = "actions-cell";
 
@@ -441,8 +440,6 @@ document.addEventListener("DOMContentLoaded", async () => {
             viewBtn.dataset.id = item.id;
             viewBtn.setAttribute("aria-label", I18n.translate("common.details"));
             viewBtn.title = I18n.translate("common.details");
-            viewBtn.textContent = I18n.translate("common.details");
-            //logo oeil
             viewBtn.innerHTML = `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path><circle cx="12" cy="12" r="3"></circle></svg>`;
             tdActions.appendChild(viewBtn);
 
@@ -471,8 +468,8 @@ document.addEventListener("DOMContentLoaded", async () => {
                 tdActions.appendChild(rejectBtn);
             }
 
-            // L'utilisateur ne peut agir que sur ses propres congés encore "en_attente" et ses absences (jamais sur les missions)
-            if (canModify(item)) { // mêmes règles que dans Edit et Delete
+            // Modifier / Supprimer selon les règles de canModify
+            if (canModify(item)) {
                 // Bouton Modifier
                 const editBtn = document.createElement("button");
                 editBtn.type = "button";
@@ -481,8 +478,6 @@ document.addEventListener("DOMContentLoaded", async () => {
                 editBtn.dataset.id = item.id;
                 editBtn.setAttribute("aria-label", I18n.translate("common.edit"));
                 editBtn.title = I18n.translate("common.edit");
-                editBtn.textContent = I18n.translate("common.edit");
-                // logo crayon 
                 editBtn.innerHTML = `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 3a2.828 2.828 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5L17 3z"></path></svg>`;
                 tdActions.appendChild(editBtn);
 
@@ -494,8 +489,6 @@ document.addEventListener("DOMContentLoaded", async () => {
                 deleteBtn.dataset.id = item.id;
                 deleteBtn.setAttribute("aria-label", I18n.translate("common.delete"));
                 deleteBtn.title = I18n.translate("common.delete");
-                deleteBtn.textContent = I18n.translate("common.delete");
-                //logo poubelle 
                 deleteBtn.innerHTML = `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path></svg>`;
                 tdActions.appendChild(deleteBtn);
             }
@@ -573,7 +566,7 @@ document.addEventListener("DOMContentLoaded", async () => {
 
             const value = document.createElement("span"); // valeur du champ
             value.className = "detail-value"; // classe CSS de la valeur
-            value.textContent = getCellText(item, column); // valeur traduite ou libellé lié (ref)
+            value.textContent = getCellText(item, column); // valeur traduite, liée (ref) ou calculée
 
             row.appendChild(label); // ajoute le libellé dans la ligne
             row.appendChild(value); // ajoute la valeur dans la ligne
@@ -616,7 +609,6 @@ document.addEventListener("DOMContentLoaded", async () => {
         }
 
         // 3. Bouton Modifier : renvoie vers la liste avec ?edit=id pour ouvrir le formulaire
-        // Affiché seulement si l'élément est modifiable (ex : congé en attente pour l'admin)
         const modifiable = canModify(item);
         const editBtn = document.getElementById("editBtn"); // récupère le bouton Modifier
         if (editBtn) { // vérifie qu'il existe
@@ -660,13 +652,13 @@ document.addEventListener("DOMContentLoaded", async () => {
         }
     }
 
-    // bouton Modifier  récupère l'élément à modifier
+    // bouton Modifier : récupère l'élément à modifier
     function Edit(id) {
         const item = storage.getById(CONFIG.entity, Number(id));
-        if (item && canModify(item)) openForm(item); // refuse si l'utilisateur n'en a pas le droit (ex : ?edit= dans l'URL)
+        if (item && canModify(item)) openForm(item); // refuse si l'utilisateur n'en a pas le droit
     }
 
-    // bouton Supprimer  demande confirmation, supprime et recharge le tableau
+    // bouton Supprimer : demande confirmation, supprime et recharge le tableau
     async function Delete(id) {
         if (!canModify(storage.getById(CONFIG.entity, Number(id)))) return; // refuse si l'utilisateur n'en a pas le droit
         if (!(await askConfirm("common.deleteConfirm"))) return;
@@ -692,7 +684,7 @@ document.addEventListener("DOMContentLoaded", async () => {
         showMessage(newStatus === "approved" ? "leave.approved" : "leave.rejected");
     }
 
-    // ecoute sur #tableBody  pour les 3 boutons
+    // ecoute sur #tableBody pour les boutons d'action
     const tableBody = document.getElementById("tableBody");
     if (tableBody) {
         tableBody.addEventListener("click", (event) => {
@@ -722,7 +714,7 @@ document.addEventListener("DOMContentLoaded", async () => {
     if (searchInput) {
         searchInput.addEventListener("input", () => {
             clearTimeout(searchTimer);
-            searchTimer = setTimeout(() => { currentPage = 1; Tables(); }, 300);//attend 300ms apres saisie
+            searchTimer = setTimeout(() => { currentPage = 1; Tables(); }, 300); // attend 300ms apres saisie
         });
     }
 
@@ -736,13 +728,10 @@ document.addEventListener("DOMContentLoaded", async () => {
 
         // si item existe->modification sinon ajout
         editingId = item ? item.id : null;
-        //prend lid si modification sinon null 
         document.getElementById("formTitle").textContent = I18n.translate(item ? "common.edit" : "common.add");
 
         const container = document.getElementById("formFields");
         container.innerHTML = "";
-        //vide form
-
         
         CONFIG.fields.forEach((field) => {
             // Pour l'utilisateur, cache idEmployee et status dans le formulaire
@@ -750,13 +739,11 @@ document.addEventListener("DOMContentLoaded", async () => {
                 return;
             }
 
-            //pour chaque champ dans config fields
             const group = document.createElement("div");
             group.className = "form-group";
 
             const label = document.createElement("label");
             label.htmlFor = field.field;
-            //Lier le <label> à l'id du champ (for="...")
             label.textContent = I18n.translate(field.key);
 
             let input;
@@ -765,12 +752,10 @@ document.addEventListener("DOMContentLoaded", async () => {
                 input.appendChild(new Option(I18n.translate("common.choose"), ""));
 
                 if (field.ref) {
-                    // verifie si liste pointe vers une autre entite
                     storage.getAll(field.ref).forEach((linked) => {
                         input.appendChild(new Option(getLinkedLabel(linked), linked.id));
                     });
                 } else {
-                    // liste fixe definie
                     field.options.forEach((code) => {
                         input.appendChild(new Option(I18n.list(code, field.list), code));
                     });
@@ -779,14 +764,14 @@ document.addEventListener("DOMContentLoaded", async () => {
                 input = document.createElement("input");
                 input.type = field.type;
             }
-            input.id = field.field; //définit l'attribut id du champ.
-            input.name = field.field;//définit l'attribut name du champ.
+            input.id = field.field;
+            input.name = field.field;
 
             if (item) input.value = item[field.field]; // pré-remplissage
 
             const error = document.createElement("small");
             error.className = "error-message";
-            input.addEventListener("input", () => validateField(field, input, error));//à chaque modification de saisie
+            input.addEventListener("input", () => validateField(field, input, error));
 
             group.appendChild(label);
             group.appendChild(input);
@@ -796,6 +781,7 @@ document.addEventListener("DOMContentLoaded", async () => {
 
         modal.classList.add("active");
     }
+
     function closeForm() {
         modal.classList.remove("active");
     }
@@ -809,10 +795,7 @@ document.addEventListener("DOMContentLoaded", async () => {
             message = I18n.translate("common.required");
         } else if (field.min && value.length < field.min) {
             message = I18n.translate("common.minLength").replace("{min}", field.min);
-            
-        }
-        else if (field.pattern && !field.pattern.test(value)) {
-            //verifie la validite des champs
+        } else if (field.pattern && !field.pattern.test(value)) {
             message = I18n.translate(field.patternKey);
         }
 
@@ -822,7 +805,6 @@ document.addEventListener("DOMContentLoaded", async () => {
     }
 
     if (modal && form) {
-        //vérifie que la modale et le formulaire sont présents sur la page
         document.getElementById("addBtn")?.addEventListener("click", () => openForm());
         document.getElementById("cancelBtn").addEventListener("click", closeForm);
 
@@ -836,7 +818,6 @@ document.addEventListener("DOMContentLoaded", async () => {
                     return;
                 }
                 const input = form.elements[field.field];
-                //récupère l'élément HTML du champ via son name
                 if (!validateField(field, input, input.nextElementSibling)) isValid = false;
                 const value = input.value.trim();
                 data[field.field] = field.ref ? Number(value) : value;
@@ -852,7 +833,7 @@ document.addEventListener("DOMContentLoaded", async () => {
             }
 
             const isNew = editingId === null;
-            const result = isNew? storage.add(CONFIG.entity, data) : storage.update(CONFIG.entity, editingId, data);
+            const result = isNew ? storage.add(CONFIG.entity, data) : storage.update(CONFIG.entity, editingId, data);
 
             if (!result) {
                 showMessage("common.saveError", true);
@@ -861,9 +842,8 @@ document.addEventListener("DOMContentLoaded", async () => {
             closeForm();
             Tables();
             showMessage(isNew ? "common.added" : "common.updated");
-            //verifie si sauvegarde echoue
         });
-        }
+    }
 
     await storage.initData();
     await I18n.ready;
@@ -879,10 +859,10 @@ document.addEventListener("DOMContentLoaded", async () => {
         Tables();
 
         // Si l'URL contient ?edit=id (venant de detail.html), ouvre directement le formulaire
-        const editId = new URLSearchParams(window.location.search).get("edit"); // lit le paramètre ?edit=...
-        if (editId) { // si un id à modifier est présent
-            Edit(editId); // ouvre la modale pré-remplie
-            history.replaceState(null, "", window.location.pathname); // retire ?edit=... de l'URL : sans cela, F5 rouvrirait le formulaire
+        const editId = new URLSearchParams(window.location.search).get("edit");
+        if (editId) {
+            Edit(editId);
+            history.replaceState(null, "", window.location.pathname);
         }
 
         document.addEventListener("languageChanged", () => {
@@ -892,35 +872,35 @@ document.addEventListener("DOMContentLoaded", async () => {
     }
 
     // Bouton « Exporter CSV »
-    const exportBtn = document.getElementById("exportBtn"); // bouton du HTML
-    if (exportBtn) { // page sans bouton : on ne fait rien
-        exportBtn.addEventListener("click", exportCSV); // au clic, on exporte
+    const exportBtn = document.getElementById("exportBtn");
+    if (exportBtn) {
+        exportBtn.addEventListener("click", exportCSV);
     } 
 
     // Page dédiée detail.html : charge la config de l'entité puis affiche la fiche
-    if (document.getElementById("detailCard")) { // vérifie qu'on est sur detail.html
-        if (await loadEntityConfig()) { // charge js/entities/<entity>.js ; false si l'entité est inconnue ou son fichier introuvable
-            renderDetail(); // affiche la fiche et branche les 4 boutons
-            document.addEventListener("languageChanged", renderDetail); // retraduit la fiche si la langue change
+    if (document.getElementById("detailCard")) {
+        if (await loadEntityConfig()) {
+            renderDetail();
+            document.addEventListener("languageChanged", renderDetail);
         }
     }
-// ============================================================
+
+    // ============================================================
     // TABLEAU DE BORD (dashboard.html)
     // ============================================================
     if (document.getElementById("kpiGrid")) { // ne s'exécute que sur dashboard.html (CONFIG n'existe pas ici)
         // Palette mauve + bordeaux, harmonisée avec le thème violet du site
-        // (6 teintes de la maquette + 2 nuances dérivées pour les 8 postes)
         const PALETTE = ["#4A2545", "#9B2C4A", "#8E5F9E", "#C9748F", "#D9C2D6", "#6B5B7B", "#B98AA8", "#7A4A68"];
 
         if (typeof Chart !== "undefined") {
-            Chart.defaults.font.family = '"Segoe UI", system-ui, sans-serif'; // même police que le site
+            Chart.defaults.font.family = '"Segoe UI", system-ui, sans-serif';
             Chart.defaults.font.size = 12;
-            Chart.defaults.color = "#6B5B7B";                  // texte des axes
-            Chart.defaults.borderColor = "#ECE7EE";            // grille très claire
-            Chart.defaults.plugins.tooltip.backgroundColor = "#4A2545"; // infobulle mauve foncé
+            Chart.defaults.color = "#6B5B7B";
+            Chart.defaults.borderColor = "#ECE7EE";
+            Chart.defaults.plugins.tooltip.backgroundColor = "#4A2545";
             Chart.defaults.plugins.tooltip.padding = 10;
             Chart.defaults.plugins.tooltip.cornerRadius = 8;
-            Chart.defaults.plugins.legend.labels.usePointStyle = true;  // légende en pastilles rondes
+            Chart.defaults.plugins.legend.labels.usePointStyle = true;
             Chart.defaults.plugins.legend.labels.boxWidth = 8;
         }
 
@@ -1160,7 +1140,6 @@ document.addEventListener("DOMContentLoaded", async () => {
                         labels: Object.keys(countsGender),
                         datasets: [{
                             data: Object.values(countsGender),
-                            // Donut : Homme en mauve foncé, Femme avec la couleur du Commercial
                             backgroundColor: ["#4A2545", "#7A4A68"],
                             borderWidth: 2,
                             borderColor: "#FFFFFF"
@@ -1206,7 +1185,7 @@ document.addEventListener("DOMContentLoaded", async () => {
             if (canvasLeave) {
                 if (chartLeave) chartLeave.destroy();
                 const sortedLeaves = [...leaves].sort((a, b) => String(a.startDate).localeCompare(String(b.startDate)));
-                const countsLeave = countBy(sortedLeaves, (l) => String(l.startDate || "").slice(0, 7)); // regroupe par "AAAA-MM"
+                const countsLeave = countBy(sortedLeaves, (l) => String(l.startDate || "").slice(0, 7));
 
                 chartLeave = new Chart(canvasLeave, {
                     type: "line",
