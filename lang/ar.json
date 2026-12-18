@@ -1,4 +1,3 @@
-
 {
   "app": {
     "name": "TeamCal"
@@ -111,9 +110,13 @@
     },
     "absenceType": {
       "sickness": "مرض",
-      "unjustified": "غياب غير مبرر",
       "exit_permission": "إذن بالخروج",
-      "maternity": "أمومة"
+      "maternity": "أمومة",
+      "marriage": "زواج",
+      "paternity": "إجازة أبوة / ولادة",
+      "bereavement": "وفاة",
+      "work_accident": "حادثة شغل",
+      "training": "تكوين"
     },
     "employeePosition": {
       "hr": "الموارد البشرية",
@@ -161,7 +164,8 @@
     "approve": "قبول",
     "reject": "رفض",
     "approved": "تم قبول الطلب",
-    "rejected": "تم رفض الطلب"
+    "rejected": "تم رفض الطلب",
+    "takenThisYear": "الإجازات المأخوذة خلال السنة"
   },
   "mission": {
     "id": "الرقم",
@@ -179,6 +183,7 @@
     "startDate": "تاريخ البداية",
     "endDate": "تاريخ النهاية",
     "reason": "السبب",
-    "period": "الفترة"
+    "period": "الفترة",
+    "takenThisYear": "الغيابات المأخوذة خلال السنة"
   }
 }

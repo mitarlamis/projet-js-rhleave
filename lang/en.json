@@ -32,7 +32,7 @@
     "allFilter": "All",
     "previous": "Previous",
     "next": "Next",
-    "export": "Export",
+    "export": "Export CSV",
     "noData": "No data available",
     "exportPdf": "Export PDF",
     "unknown": "Unknown",
@@ -110,9 +110,13 @@
     },
     "absenceType": {
       "sickness": "Sick leave",
-      "unjustified": "Unjustified absence",
       "exit_permission": "Permission to leave",
-      "maternity": "Maternity"
+      "maternity": "Maternity",
+      "marriage": "Marriage",
+      "paternity": "Paternity / Birth",
+      "bereavement": "Bereavement",
+      "work_accident": "Work accident",
+      "training": "Training"
     },
     "employeePosition": {
       "hr": "Human Resources",
@@ -130,14 +134,14 @@
     }
   },
   "department": {
-    "id": "Department ID",
+    "id": "ID",
     "label": "Department name",
     "status": "Status",
     "hasEmployees": "This department contains employees",
     "employeeCount": "Number of employees"
   },
   "employee": {
-    "id": "Employee ID",
+    "id": "ID",
     "department": "Department",
     "lastName": "Last name",
     "firstName": "First name",
@@ -160,7 +164,8 @@
     "approve": "Approve",
     "reject": "Reject",
     "approved": "Approved",
-    "rejected": "Rejected"
+    "rejected": "Rejected",
+    "takenThisYear": "Leaves taken this year"
   },
   "mission": {
     "id": "Mission ID",
@@ -178,6 +183,7 @@
     "startDate": "Start date",
     "endDate": "End date",
     "reason": "Reason",
-    "period": "Period"
+    "period": "Period",
+    "takenThisYear": "Absences taken this year"
   }
 }

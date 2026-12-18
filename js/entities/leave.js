@@ -1,3 +1,14 @@
+// Compte les congés déjà pris (approuvés) par le même employé sur la même année
+function countLeavesTakenThisYear(item) {
+    const year = String(item.startDate || "").slice(0, 4); // ex : "2026-09-22" -> "2026"
+    if (!year) return 0;
+    return storage.getAll("leave").filter((leave) =>
+        leave.idEmployee === item.idEmployee &&
+        leave.status === "approved" &&
+        String(leave.startDate || "").slice(0, 4) === year
+    ).length;
+}
+
 const CONFIG = {
     entity: "leave",
 
@@ -6,7 +17,9 @@ const CONFIG = {
         { field: "idEmployee", key: "leave.employee", ref: "employee" },
         { field: "startDate", key: "leave.startDate" },
         { field: "endDate", key: "leave.endDate" },
-        { field: "status", key: "leave.status", list: "leaveStatus" }
+        { field: "status", key: "leave.status", list: "leaveStatus" },
+        // Colonne calculée : nombre de congés approuvés du même employé pour la même année
+        { field: "takenThisYear", key: "leave.takenThisYear", value: countLeavesTakenThisYear }
     ],
 
     // Listes déroulantes de filtre au-dessus du tableau

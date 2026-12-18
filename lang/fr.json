@@ -110,9 +110,13 @@
     },
     "absenceType": {
       "sickness": "Maladie",
-      "unjustified": "Non justifiée",
       "exit_permission": "Autorisation de sortie",
-      "maternity": "Maternité"
+      "maternity": "Maternité",
+      "marriage": "Mariage",
+      "paternity": "Paternité / Naissance",
+      "bereavement": "Décès",
+      "work_accident": "Accident du travail",
+      "training": "Formation"
     },
     "employeePosition": {
       "hr": "Ressources humaines",
@@ -131,7 +135,7 @@
   },
   "department": {
     "id": "N°",
-    "label": "Libellé",
+    "label": "Nom de département",
     "status": "Statut",
     "hasEmployees": "Avec employés",
     "employeeCount": "Nombre d'employés"
@@ -160,7 +164,8 @@
     "approve": "Approuver",
     "reject": "Refuser",
     "approved": "Demande approuvée",
-    "rejected": "Demande refusée"
+    "rejected": "Demande refusée",
+    "takenThisYear": "Congés pris dans l'année"
   },
   "mission": {
     "id": "N°",
@@ -178,6 +183,7 @@
     "startDate": "Date de début",
     "endDate": "Date de fin",
     "reason": "Motif",
-    "period": "Période"
+    "period": "Période",
+    "takenThisYear": "Absences prises dans l'année"
   }
 }
