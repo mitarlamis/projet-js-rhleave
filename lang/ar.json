@@ -1,0 +1,182 @@
+
+{
+  "app": {
+    "name": "TeamCal"
+  },
+  "common": {
+    "add": "إضافة",
+    "save": "حفظ",
+    "cancel": "إلغاء",
+    "delete": "حذف",
+    "edit": "تعديل",
+    "details": "عرض التفاصيل",
+    "back": "رجوع",
+    "search": "بحث",
+    "loading": "جاري التحميل...",
+    "actions": "الإجراءات",
+    "reset": "إعادة تعيين",
+    "resetConfirm": "هل تريد استعادة البيانات الأصلية؟ ستفقد جميع تعديلاتك.",
+    "resetDone": "تمت إعادة تعيين البيانات",
+    "resetError": "فشلت إعادة تعيين البيانات",
+    "deleteConfirm": "هل أنت متأكد من حذف هذا العنصر؟",
+    "required": "هذا الحقل إجباري",
+    "minLength": "على الأقل {min} أحرف",
+    "added": "تمت إضافة العنصر",
+    "updated": "تم تعديل العنصر",
+    "saveError": "فشل حفظ البيانات",
+    "choose": "-- اختر --",
+    "invalidPhone": "يجب أن يتكون رقم الهاتف من 10 أرقام",
+    "invalidCnie": "رقم البطاقة الوطنية غير صالح (مثال: AB123456)",
+    "deleted": "تم حذف العنصر",
+    "confirmTitle": "تأكيد",
+    "confirm": "تأكيد",
+    "allFilter": "الكل",
+    "previous": "السابق",
+    "next": "التالي",
+    "export": "تصدير CSV",
+    "noData": "لا توجد بيانات للتصدير",
+    "exportPdf": "تصدير PDF",
+    "unknown": "غير معروف",
+    "invalidDates": "يجب أن يكون تاريخ النهاية مساوياً أو بعد تاريخ البداية",
+    "overlap": "هذه الفترة تتداخل مع إجازة موجودة",
+    "duplicate": "هذه القيمة موجودة بالفعل",
+    "deleteBlockedDepartment": "لا يمكن الحذف: هذا القسم لا يزال يحتوي على موظفين",
+    "deleteBlockedEmployee": "لا يمكن الحذف: هذا الموظف لديه إجازات أو مهام أو غيابات"
+  },
+  "login": {
+    "pageTitle": "تسجيل الدخول - إدارة الموارد البشرية",
+    "title": "تسجيل الدخول",
+    "email": "البريد الإلكتروني",
+    "emailPlaceholder": "admin@app.com",
+    "password": "كلمة المرور",
+    "showPassword": "إظهار",
+    "hidePassword": "إخفاء",
+    "submit": "دخول",
+    "demoTitle": "حسابات تجريبية",
+    "language": "اللغة",
+    "emailRequired": "البريد الإلكتروني إجباري",
+    "emailInvalid": "صيغة البريد الإلكتروني غير صحيحة",
+    "passwordRequired": "كلمة المرور إجبارية",
+    "error": "البريد الإلكتروني أو كلمة المرور غير صحيحة"
+  },
+  "nav": {
+    "department": "الأقسام",
+    "employee": "الموظفون",
+    "leave": "الإجازات",
+    "mission": "المهام",
+    "absence": "الغيابات",
+    "logout": "تسجيل الخروج",
+    "dashboard": "لوحة التحكم",
+    "profile": "ملفي الشخصي",
+    "admin": "المسؤول"
+  },
+  "dashboard": {
+    "periodAll": "كل الفترة",
+    "day": "اليوم",
+    "week": "آخر 7 أيام",
+    "month": "هذا الشهر",
+    "year": "هذه السنة",
+    "departments": "الأقسام",
+    "employees": "الموظفون",
+    "leaves": "الإجازات",
+    "pendingLeaves": "الإجازات قيد الانتظار",
+    "missions": "المهام",
+    "absences": "الغيابات",
+    "chartDept": "الموظفون حسب القسم",
+    "chartGender": "التوزيع حسب الجنس",
+    "chartPosition": "الموظفون حسب المنصب",
+    "chartLeave": "الإجازات حسب الشهر",
+    "chartAbsence": "الغيابات حسب النوع"
+  },
+  "lists": {
+    "gender": {
+      "F": "أنثى",
+      "M": "ذكر"
+    },
+    "departmentStatus": {
+      "actif": "نشط",
+      "inactif": "غير نشط"
+    },
+    "leaveType": {
+      "annuel": "إجازة سنوية",
+      "maternite": "إجازة أمومة",
+      "sans_solde": "إجازة بدون أجر",
+      "exceptionnel": "إجازة استثنائية"
+    },
+    "leaveStatus": {
+      "pending": "قيد الانتظار",
+      "approved": "مقبولة",
+      "rejected": "مرفوضة"
+    },
+    "absenceType": {
+      "sickness": "مرض",
+      "unjustified": "غياب غير مبرر",
+      "exit_permission": "إذن بالخروج",
+      "maternity": "أمومة"
+    },
+    "employeePosition": {
+      "hr": "الموارد البشرية",
+      "director": "الإدارة",
+      "support": "الدعم",
+      "accountant": "المحاسبة",
+      "developer": "تطوير البرمجيات",
+      "designer": "التصميم",
+      "marketing": "التسويق",
+      "sales": "المبيعات"
+    },
+    "yesNo": {
+      "yes": "نعم",
+      "no": "لا"
+    }
+  },
+  "department": {
+    "id": "الرقم",
+    "label": "التسمية",
+    "status": "الحالة",
+    "hasEmployees": "يحتوي على موظفين"
+  },
+  "employee": {
+    "id": "الرقم",
+    "department": "القسم",
+    "lastName": "النسب",
+    "firstName": "الاسم",
+    "position": "المنصب",
+    "phone": "الهاتف",
+    "email": "البريد الإلكتروني",
+    "cnie": "البطاقة الوطنية",
+    "gender": "الجنس"
+  },
+  "leave": {
+    "id": "الرقم",
+    "employee": "الموظف",
+    "type": "نوع الإجازة",
+    "startDate": "تاريخ البداية",
+    "endDate": "تاريخ النهاية",
+    "status": "الحالة",
+    "reason": "السبب",
+    "pending": "الطلبات قيد الانتظار",
+    "noPending": "لا توجد طلبات قيد الانتظار",
+    "approve": "قبول",
+    "reject": "رفض",
+    "approved": "تم قبول الطلب",
+    "rejected": "تم رفض الطلب"
+  },
+  "mission": {
+    "id": "الرقم",
+    "employee": "الموظف",
+    "reason": "السبب",
+    "destination": "الوجهة",
+    "startDate": "تاريخ البداية",
+    "endDate": "تاريخ النهاية",
+    "period": "الفترة"
+  },
+  "absence": {
+    "id": "الرقم",
+    "employee": "الموظف",
+    "type": "النوع",
+    "startDate": "تاريخ البداية",
+    "endDate": "تاريخ النهاية",
+    "reason": "السبب",
+    "period": "الفترة"
+  }
+}

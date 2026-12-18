@@ -1,0 +1,181 @@
+{
+  "app": {
+    "name": "TeamCal"
+  },
+  "common": {
+    "add": "Add",
+    "save": "Save",
+    "cancel": "Cancel",
+    "delete": "Delete",
+    "edit": "Edit",
+    "details": "View details",
+    "back": "Back",
+    "search": "Search",
+    "loading": "Loading...",
+    "actions": "Actions",
+    "reset": "Reset",
+    "resetConfirm": "Are you sure you want to reset the data?",
+    "resetDone": "Data reset successfully",
+    "resetError": "Error while resetting data",
+    "deleteConfirm": "Are you sure you want to delete this item?",
+    "required": "This field is required",
+    "minLength": "Minimum length not reached",
+    "added": "Added successfully",
+    "updated": "Updated successfully",
+    "saveError": "Error while saving",
+    "choose": "Choose",
+    "invalidPhone": "Invalid phone number",
+    "invalidCnie": "Invalid ID number",
+    "deleted": "Deleted successfully",
+    "confirmTitle": "Confirmation",
+    "confirm": "Confirm",
+    "allFilter": "All",
+    "previous": "Previous",
+    "next": "Next",
+    "export": "Export",
+    "noData": "No data available",
+    "exportPdf": "Export PDF",
+    "unknown": "Unknown",
+    "invalidDates": "Invalid dates",
+    "overlap": "Date overlap",
+    "duplicate": "This item already exists",
+    "deleteBlockedDepartment": "Cannot delete a department that has employees",
+    "deleteBlockedEmployee": "Cannot delete this employee because related records exist"
+  },
+  "login": {
+    "pageTitle": "Login - TeamCal",
+    "title": "Sign in",
+    "email": "Email",
+    "emailPlaceholder": "Enter your email",
+    "password": "Password",
+    "showPassword": "Show password",
+    "hidePassword": "Hide password",
+    "submit": "Log in",
+    "demoTitle": "Demo accounts",
+    "language": "Language",
+    "emailRequired": "Email is required",
+    "emailInvalid": "Invalid email address",
+    "passwordRequired": "Password is required",
+    "error": "Incorrect email or password"
+  },
+  "nav": {
+    "department": "Departments",
+    "employee": "Employees",
+    "leave": "Leaves",
+    "mission": "Missions",
+    "absence": "Absences",
+    "logout": "Log out",
+    "dashboard": "Dashboard",
+    "profile": "Profile",
+    "admin": "Administrator"
+  },
+  "dashboard": {
+    "periodAll": "All periods",
+    "day": "Day",
+    "week": "Week",
+    "month": "Month",
+    "year": "Year",
+    "departments": "Departments",
+    "employees": "Employees",
+    "leaves": "Leaves",
+    "pendingLeaves": "Pending leaves",
+    "missions": "Missions",
+    "absences": "Absences",
+    "chartDept": "Employees by department",
+    "chartGender": "Employees by gender",
+    "chartPosition": "Employees by position",
+    "chartLeave": "Leaves by status",
+    "chartAbsence": "Absences by type"
+  },
+  "lists": {
+    "gender": {
+      "F": "Female",
+      "M": "Male"
+    },
+    "departmentStatus": {
+      "actif": "Active",
+      "inactif": "Inactive"
+    },
+    "leaveType": {
+      "annuel": "Annual leave",
+      "maternite": "Maternity leave",
+      "sans_solde": "Unpaid leave",
+      "exceptionnel": "Exceptional leave"
+    },
+    "leaveStatus": {
+      "pending": "Pending",
+      "approved": "Approved",
+      "rejected": "Rejected"
+    },
+    "absenceType": {
+      "sickness": "Sick leave",
+      "unjustified": "Unjustified absence",
+      "exit_permission": "Permission to leave",
+      "maternity": "Maternity"
+    },
+    "employeePosition": {
+      "hr": "Human Resources",
+      "director": "Director",
+      "support": "Support",
+      "accountant": "Accountant",
+      "developer": "Developer",
+      "designer": "Designer",
+      "marketing": "Marketing",
+      "sales": "Sales"
+    },
+    "yesNo": {
+      "yes": "Yes",
+      "no": "No"
+    }
+  },
+  "department": {
+    "id": "Department ID",
+    "label": "Department name",
+    "status": "Status",
+    "hasEmployees": "This department contains employees"
+  },
+  "employee": {
+    "id": "Employee ID",
+    "department": "Department",
+    "lastName": "Last name",
+    "firstName": "First name",
+    "position": "Position",
+    "phone": "Phone number",
+    "email": "Email",
+    "cnie": "National ID",
+    "gender": "Gender"
+  },
+  "leave": {
+    "id": "Leave ID",
+    "employee": "Employee",
+    "type": "Leave type",
+    "startDate": "Start date",
+    "endDate": "End date",
+    "status": "Status",
+    "reason": "Reason",
+    "pending": "Pending",
+    "noPending": "No pending requests",
+    "approve": "Approve",
+    "reject": "Reject",
+    "approved": "Approved",
+    "rejected": "Rejected"
+  },
+  "mission": {
+    "id": "Mission ID",
+    "employee": "Employee",
+    "reason": "Reason",
+    "destination": "Destination",
+    "startDate": "Start date",
+    "endDate": "End date",
+    "period": "Period"
+  },
+  "absence": {
+    "id": "Absence ID",
+    "employee": "Employee",
+    "type": "Absence type",
+    "startDate": "Start date",
+    "endDate": "End date",
+    "reason": "Reason",
+    "period": "Period"
+  }
+}
