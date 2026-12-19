@@ -839,16 +839,17 @@ th,
 td {
     padding: 13px 18px;
     font-size: 0.875rem;
-    text-align: start;
+    text-align: center;
     vertical-align: middle;
     border-bottom: 1px solid var(--border-soft);
 }
 
 th {
-    font-size: 0.6875rem;
+    font-size: 0.75rem;
     font-weight: 700;
+    text-align: center;
     text-transform: uppercase;
-    letter-spacing: 0.07em;
+    letter-spacing: 0.06em;
     color: var(--text-muted);
     white-space: nowrap;
     user-select: none;
@@ -887,17 +888,17 @@ tbody tr:last-child td {
     border-bottom: none;
 }
 
-/* La dernière colonne est celle des actions */
+/* La dernière colonne est celle des actions (centrée comme le reste) */
 th:last-child,
 td:last-child {
     width: 148px;
-    text-align: end;
+    text-align: center;
     white-space: nowrap;
 }
 
 /* Boutons Voir / Modifier / Supprimer dans une ligne */
 .actions-cell {
-    text-align: end;
+    text-align: center;
     white-space: nowrap;
 }
 
@@ -998,22 +999,25 @@ td:last-child {
     border-radius: 9999px;
 }
 
+/* En attente : orange */
 .badge.en_attente {
-    color: #92400e;
+    color: #b45309;
     background-color: #fffbeb;
-    border-color: #fde68a;
+    border-color: #fcd34d;
 }
 
+/* Approuvé : vert */
 .badge.approuvee {
-    color: #065f46;
+    color: #047857;
     background-color: #ecfdf5;
-    border-color: #a7f3d0;
+    border-color: #6ee7b7;
 }
 
+/* Refusé : rouge */
 .badge.refusee {
-    color: #9f1239;
+    color: #be123c;
     background-color: #fff1f2;
-    border-color: #fecdd3;
+    border-color: #fda4af;
 }
 
 /* ============================================
@@ -1250,9 +1254,9 @@ td:last-child {
     align-items: flex-start;
     padding: 20px;
     background: #FFFFFF;
-    /* Bordure mauve foncé demandée pour les cartes KPI */
-    border: 1px solid #2e1065;
-    border-top: 3px solid #2e1065;
+    /* Bordure de la même couleur que le titre "Tableau de bord" */
+    border: 1px solid var(--text-color);
+    border-top: 3px solid var(--text-color);
     border-radius: var(--border-radius-lg);
     box-shadow: 0 1px 3px rgba(74, 37, 69, 0.08);
     transition: transform var(--transition-fast), box-shadow var(--transition-fast);
@@ -1277,7 +1281,7 @@ td:last-child {
     font-weight: 700;
     line-height: 1.1;
     letter-spacing: -0.5px;
-    color: #2e1065;
+    color: var(--text-color);
 }
 
 /* ============================================
@@ -1322,15 +1326,15 @@ td:last-child {
     width: 36px;
     height: 36px;
     border-radius: 10px;
-    /* Logo mauve #2e1065, fond sable conservé */
-    color: #2e1065;
+    /* Logo de la même couleur que le titre "Tableau de bord", fond sable conservé */
+    color: var(--text-color);
     background-color: rgba(224, 184, 114, 0.28);
     flex-shrink: 0;
 }
 
-/* Le dessin SVG du logo reprend explicitement la couleur mauve */
+/* Le dessin SVG du logo reprend la couleur du titre */
 .kpi-icon svg {
-    stroke: #2e1065;
+    stroke: var(--text-color);
 }
 .chart-box {
     position: relative;

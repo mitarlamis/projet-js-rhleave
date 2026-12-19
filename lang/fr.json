@@ -138,7 +138,8 @@
     "label": "Nom de département",
     "status": "Statut",
     "hasEmployees": "Avec employés",
-    "employeeCount": "Nombre d'employés"
+    "employeeCount": "Nombre d'employés",
+    "positionCount": "Nombre de postes"
   },
   "employee": {
     "id": "N°",

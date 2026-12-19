@@ -138,7 +138,8 @@
     "label": "التسمية",
     "status": "الحالة",
     "hasEmployees": "يحتوي على موظفين",
-    "employeeCount": "عدد الموظفين"
+    "employeeCount": "عدد الموظفين",
+    "positionCount": "عدد المناصب"
   },
   "employee": {
     "id": "الرقم",

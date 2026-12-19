@@ -1,6 +1,10 @@
 const CONFIG = {
     //indique à storage.js ou chercher les données (storage.getAll("department"))
     entity: "department",
+
+    // Compte les postes différents occupés dans un département
+    // (deux employés avec le même poste comptent pour un seul poste)
+
     columns: [
         { field: "id", key: "department.id" },
         { field: "label", key: "department.label" },
@@ -9,6 +13,18 @@ const CONFIG = {
             field: "employeeCount",
             key: "department.employeeCount",
             value: (item) => storage.getAll("employee").filter((e) => e.idDepartment === item.id).length
+        },
+        {
+            // Colonne calculée : nombre de postes différents dans le département
+            field: "positionCount",
+            key: "department.positionCount",
+            value: (item) => {
+                const positions = storage.getAll("employee")
+                    .filter((e) => e.idDepartment === item.id) // employés du département
+                    .map((e) => e.position) // leurs postes
+                    .filter(Boolean); // ignore les postes vides
+                return new Set(positions).size; // Set supprime les doublons
+            }
         }
     ],
     //traduis leurs titres avec les clés key

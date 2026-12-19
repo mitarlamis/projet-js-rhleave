@@ -138,7 +138,8 @@
     "label": "Department name",
     "status": "Status",
     "hasEmployees": "This department contains employees",
-    "employeeCount": "Number of employees"
+    "employeeCount": "Number of employees",
+    "positionCount": "Number of positions"
   },
   "employee": {
     "id": "ID",

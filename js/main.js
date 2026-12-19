@@ -176,6 +176,13 @@ document.addEventListener("DOMContentLoaded", async () => {
         return CONFIG.entity === "absence" ? "pending" : "";
     }
 
+    // Classe CSS du badge de statut : vert (approuvé), orange (en attente), rouge (refusé)
+    function statusBadgeClass(status) {
+        if (status === "approved") return "approuvee";
+        if (status === "rejected") return "refusee";
+        return "en_attente";
+    }
+
     // Vrai si l'admin peut approuver / refuser cet élément (congé ou absence en attente)
     function canApprove(item) {
         if (!item || session.role !== "admin") return false;
@@ -424,7 +431,15 @@ document.addEventListener("DOMContentLoaded", async () => {
             visibleColumns().forEach((column) => {
                 const td = document.createElement("td");
                 // getCellText donne le texte affiché (libellés traduits, noms liés, colonnes calculées)
-                td.textContent = getCellText(item, column);
+                if (column.list === "leaveStatus") {
+                    // Statut coloré : vert = approuvé, orange = en attente, rouge = refusé
+                    const badge = document.createElement("span");
+                    badge.className = "badge " + statusBadgeClass(getStatus(item));
+                    badge.textContent = getCellText(item, column);
+                    td.appendChild(badge);
+                } else {
+                    td.textContent = getCellText(item, column);
+                }
                 row.appendChild(td);
             });
 
@@ -441,7 +456,7 @@ document.addEventListener("DOMContentLoaded", async () => {
             viewBtn.setAttribute("aria-label", I18n.translate("common.details"));
             viewBtn.title = I18n.translate("common.details");
             viewBtn.innerHTML = `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path><circle cx="12" cy="12" r="3"></circle></svg>`;
-            tdActions.appendChild(viewBtn);
+            // Le bouton Voir est ajouté après Approuver / Refuser (pour les congés et absences)
 
             // Boutons Approuver / Refuser : admin uniquement, si le statut est "en attente"
             if (canApprove(item)) {
@@ -467,6 +482,9 @@ document.addEventListener("DOMContentLoaded", async () => {
                 rejectBtn.innerHTML = `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>`;
                 tdActions.appendChild(rejectBtn);
             }
+
+            // Bouton Voir : placé après Approuver / Refuser (et avant Modifier / Supprimer)
+            tdActions.appendChild(viewBtn);
 
             // Modifier / Supprimer selon les règles de canModify
             if (canModify(item)) {
@@ -566,7 +584,15 @@ document.addEventListener("DOMContentLoaded", async () => {
 
             const value = document.createElement("span"); // valeur du champ
             value.className = "detail-value"; // classe CSS de la valeur
-            value.textContent = getCellText(item, column); // valeur traduite, liée (ref) ou calculée
+            if (column.list === "leaveStatus") {
+                // Même badge coloré que dans le tableau
+                const badge = document.createElement("span");
+                badge.className = "badge " + statusBadgeClass(getStatus(item));
+                badge.textContent = getCellText(item, column);
+                value.appendChild(badge);
+            } else {
+                value.textContent = getCellText(item, column); // valeur traduite, liée (ref) ou calculée
+            }
 
             row.appendChild(label); // ajoute le libellé dans la ligne
             row.appendChild(value); // ajoute la valeur dans la ligne
