@@ -41,7 +41,9 @@
     "duplicate": "هذه القيمة موجودة بالفعل",
     "deleteBlockedDepartment": "لا يمكن الحذف: هذا القسم لا يزال يحتوي على موظفين",
     "deleteBlockedEmployee": "لا يمكن الحذف: هذا الموظف لديه إجازات أو مهام أو غيابات",
-    "perPage": "العناصر في كل صفحة"
+    "perPage": "العناصر في كل صفحة",
+    "darkMode": "الوضع الداكن",
+    "lightMode": "الوضع الفاتح"
   },
   "login": {
     "pageTitle": "تسجيل الدخول - إدارة الموارد البشرية",
@@ -110,6 +112,7 @@
     },
     "absenceType": {
       "sickness": "مرض",
+      "unjustified": "غياب غير مبرر",
       "exit_permission": "إذن بالخروج",
       "maternity": "أمومة",
       "marriage": "زواج",
@@ -131,6 +134,62 @@
     "yesNo": {
       "yes": "نعم",
       "no": "لا"
+    },
+    "absenceReason": {
+      "personal_reason": "سبب شخصي",
+      "short_training": "تدريب قصير",
+      "migraine": "الشقيقة",
+      "medical_appointment": "موعد طبي",
+      "fever": "الحمى",
+      "maternity_leave": "إجازة الأمومة",
+      "cold": "زكام",
+      "bank_visit": "مراجعة البنك",
+      "unplanned_absence": "غياب غير متوقع",
+      "maternity": "الأمومة",
+      "appointment": "موعد",
+      "admin_procedures": "إجراءات إدارية",
+      "back_pain": "ألم الظهر",
+      "gastroenteritis": "التهاب المعدة والأمعاء",
+      "flu": "الإنفلونزا",
+      "unjustified_reason": "عدم تقديم مبرر",
+      "fatigue": "إرهاق"
+    },
+    "departmentName": {
+      "human_resources": "الموارد البشرية",
+      "marketing": "التسويق",
+      "logistics": "اللوجستيك",
+      "technology": "التكنولوجيا",
+      "finance": "المالية",
+      "production": "الإنتاج",
+      "sales": "التجارة"
+    },
+    "missionReason": {
+      "marketing_campaign": "حملة تسويقية",
+      "tech_conference": "مؤتمر تقني",
+      "site_visit": "زيارة ميدانية",
+      "technical_training": "تدريب تقني",
+      "professional_fair": "معرض مهني",
+      "international_conference": "مؤتمر دولي",
+      "commercial_meeting": "اجتماع تجاري",
+      "client_prospecting": "استقطاب العملاء",
+      "negotiation": "تفاوض",
+      "financial_audit": "تدقيق مالي",
+      "client_meeting": "موعد مع عميل",
+      "design_workshop": "ورشة تصميم"
+    },
+    "missionDestination": {
+      "Istanbul": "إسطنبول",
+      "Paris": "باريس",
+      "Marrakech": "مراكش",
+      "Dubai": "دبي",
+      "Rabat": "الرباط",
+      "Lyon": "ليون",
+      "Agadir": "أكادير",
+      "Berlin": "برلين",
+      "Fes": "فاس",
+      "Tanger": "طنجة",
+      "Casablanca": "الدار البيضاء",
+      "Madrid": "مدريد"
     }
   },
   "department": {

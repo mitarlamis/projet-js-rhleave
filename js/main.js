@@ -25,6 +25,53 @@ document.addEventListener("DOMContentLoaded", async () => {
         return;
     }
 
+    // ================= DARK MODE =================
+
+    // Récupérer le thème sauvegardé
+    const savedTheme = localStorage.getItem("rh_theme");
+
+    if (savedTheme === "dark") {
+        document.body.classList.add("dark-mode");
+    }
+
+    // Chercher la partie utilisateur dans la navbar
+    const navbarUser = document.querySelector(".navbar-user");
+
+    if (navbarUser) {
+        const themeToggle = document.createElement("button");
+
+        themeToggle.type = "button";
+        themeToggle.id = "themeToggle";
+        themeToggle.className = "btn btn-secondary";
+
+        function updateThemeButton() {
+            const isDark = document.body.classList.contains("dark-mode");
+            const translationKey = isDark ? "common.lightMode" : "common.darkMode";
+
+            themeToggle.textContent = isDark
+                ? I18n.translate(translationKey)
+                : I18n.translate(translationKey);
+        }
+
+        updateThemeButton();
+
+        themeToggle.addEventListener("click", () => {
+            document.body.classList.toggle("dark-mode");
+            const isDark = document.body.classList.contains("dark-mode");
+            localStorage.setItem("rh_theme", isDark ? "dark" : "light");
+            updateThemeButton();
+        });
+
+        // Actualiser le bouton quand la langue change
+        document.addEventListener("languageChanged", () => {
+            updateThemeButton();
+        });
+
+        navbarUser.prepend(themeToggle);
+    }
+
+    // ================= END DARK MODE =================
+
     // message de confirmation affiché dans la page 
     let messageTimer; //mémorise le minuteur pour pouvoir l'annuler
 

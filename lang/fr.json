@@ -41,7 +41,9 @@
     "overlap": "Cette période chevauche un congé existant",
     "duplicate": "Cette valeur existe déjà",
     "deleteBlockedDepartment": "Suppression impossible : ce département contient encore des employés",
-    "deleteBlockedEmployee": "Suppression impossible : cet employé a des congés, missions ou absences"
+    "deleteBlockedEmployee": "Suppression impossible : cet employé a des congés, missions ou absences",
+    "darkMode": "Mode sombre",
+    "lightMode": "Mode clair"
   },
   "login": {
     "pageTitle": "Connexion - Gestion RH",

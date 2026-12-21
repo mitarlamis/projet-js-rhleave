@@ -41,7 +41,9 @@
     "duplicate": "This item already exists",
     "deleteBlockedDepartment": "Cannot delete a department that has employees",
     "deleteBlockedEmployee": "Cannot delete this employee because related records exist",
-    "perPage": "Items per page"
+    "perPage": "Items per page",
+    "darkMode": "Dark Mode",
+    "lightMode": "Light Mode"
   },
   "login": {
     "pageTitle": "Login - TeamCal",
@@ -110,6 +112,7 @@
     },
     "absenceType": {
       "sickness": "Sick leave",
+      "unjustified": "Unjustified absence",
       "exit_permission": "Permission to leave",
       "maternity": "Maternity",
       "marriage": "Marriage",
@@ -131,6 +134,62 @@
     "yesNo": {
       "yes": "Yes",
       "no": "No"
+    },
+    "absenceReason": {
+      "personal_reason": "Personal reason",
+      "short_training": "Short training",
+      "migraine": "Migraine",
+      "medical_appointment": "Medical appointment",
+      "fever": "Fever",
+      "maternity_leave": "Maternity leave",
+      "cold": "Common cold",
+      "bank_visit": "Bank visit",
+      "unplanned_absence": "Unplanned absence",
+      "maternity": "Maternity",
+      "appointment": "Appointment",
+      "admin_procedures": "Administrative procedures",
+      "back_pain": "Back pain",
+      "gastroenteritis": "Gastroenteritis",
+      "flu": "Flu",
+      "unjustified_reason": "Missing justification",
+      "fatigue": "Fatigue"
+    },
+    "departmentName": {
+      "human_resources": "Human Resources",
+      "marketing": "Marketing",
+      "logistics": "Logistics",
+      "technology": "Technology",
+      "finance": "Finance",
+      "production": "Production",
+      "sales": "Sales"
+    },
+    "missionReason": {
+      "marketing_campaign": "Marketing campaign",
+      "tech_conference": "Tech conference",
+      "site_visit": "Site visit",
+      "technical_training": "Technical training",
+      "professional_fair": "Professional fair",
+      "international_conference": "International conference",
+      "commercial_meeting": "Business meeting",
+      "client_prospecting": "Client prospecting",
+      "negotiation": "Negotiation",
+      "financial_audit": "Financial audit",
+      "client_meeting": "Client meeting",
+      "design_workshop": "Design workshop"
+    },
+    "missionDestination": {
+      "Istanbul": "Istanbul",
+      "Paris": "Paris",
+      "Marrakech": "Marrakesh",
+      "Dubai": "Dubai",
+      "Rabat": "Rabat",
+      "Lyon": "Lyon",
+      "Agadir": "Agadir",
+      "Berlin": "Berlin",
+      "Fes": "Fez",
+      "Tanger": "Tangier",
+      "Casablanca": "Casablanca",
+      "Madrid": "Madrid"
     }
   },
   "department": {
