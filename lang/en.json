@@ -43,7 +43,9 @@
     "deleteBlockedEmployee": "Cannot delete this employee because related records exist",
     "perPage": "Items per page",
     "darkMode": "Dark Mode",
-    "lightMode": "Light Mode"
+    "lightMode": "Light Mode",
+    "generatedOn": "Generated on {date}",
+    "pdfError": "Could not generate the PDF"
   },
   "login": {
     "pageTitle": "Login - TeamCal",

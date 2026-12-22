@@ -47,15 +47,10 @@ document.addEventListener("DOMContentLoaded", async () => {
         function updateThemeButton() {
             const isDark = document.body.classList.contains("dark-mode");
             const translationKey = isDark ? "common.lightMode" : "common.darkMode";
-
-            themeToggle.textContent = isDark
-                ? I18n.translate(translationKey)
-                : I18n.translate(translationKey);
+            themeToggle.textContent = I18n.translate(translationKey);
         }
 
-        updateThemeButton();
-
-        // Met à jour le libellé une fois les traductions chargées
+        // Attend le chargement des traductions pour éviter les clés brutes / alertes
         I18n.ready.then(updateThemeButton);
 
         themeToggle.addEventListener("click", () => {
@@ -376,19 +371,30 @@ document.addEventListener("DOMContentLoaded", async () => {
             return;
         }
 
-        // Échappe les guillemets et entoure chaque cellule de "..."
-        const escapeCell = (val) => `"${String(val ?? "").replace(/"/g, '""')}"`;
+        // Séparateur adapté à la locale : ";" en français, "," ailleurs.
+        // (Excel utilise généralement le même séparateur que la virgule décimale.)
+        const decimalSeparator = new Intl.NumberFormat().formatToParts(1.1)
+            .find((part) => part.type === "decimal")?.value;
+        const delimiter = decimalSeparator === "," ? ";" : ",";
+
+        // N'entoure de guillemets que si la valeur en a vraiment besoin
+        const escapeCell = (val) => {
+            const text = String(val ?? "");
+            const needsQuotes = text.includes(delimiter) || /["\r\n]/.test(text);
+            return needsQuotes ? `"${text.replace(/"/g, '""')}"` : text;
+        };
 
         // Ligne d'en-tête traduite
-        const headers = visibleColumns().map((col) => escapeCell(I18n.translate(col.key))).join(";"); // sans colonne cachée
+        const headers = visibleColumns().map((col) => escapeCell(I18n.translate(col.key))).join(delimiter); // sans colonne cachée
 
         // Lignes de données (valeurs affichées via getCellText)
         const rows = items.map((item) =>
-            visibleColumns().map((col) => escapeCell(getCellText(item, col))).join(";")
+            visibleColumns().map((col) => escapeCell(getCellText(item, col))).join(delimiter)
         );
 
         // Création du fichier virtuel UTF-8 avec BOM (\uFEFF pour Excel)
-        const csvContent = "\uFEFF" + [headers, ...rows].join("\n");
+        // et fins de ligne CRLF conformes au format CSV.
+        const csvContent = "\uFEFF" + [headers, ...rows].join("\r\n");
         const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" });
         const url = URL.createObjectURL(blob);
 
@@ -629,6 +635,207 @@ document.addEventListener("DOMContentLoaded", async () => {
         });
     }
 
+    // --- Export PDF : ressources chargées une seule fois puis mises en cache ---
+    let pdfCssPromise = null;
+    let pdfLogoPromise = null;
+
+    function getPdfCss() {
+        if (!pdfCssPromise) {
+            pdfCssPromise = fetch("css/style.css")
+                .then((response) => response.text())
+                .catch((error) => { pdfCssPromise = null; throw error; });
+        }
+        return pdfCssPromise;
+    }
+
+    function getPdfLogoDataUrl() {
+        if (!pdfLogoPromise) {
+            pdfLogoPromise = fetch("assets/logo_groupe.png")
+                .then((response) => response.blob())
+                .then((blob) => new Promise((resolve, reject) => {
+                    const reader = new FileReader();
+                    reader.onload = () => resolve(reader.result);
+                    reader.onerror = () => reject(reader.error);
+                    reader.readAsDataURL(blob);
+                }))
+                .catch((error) => { pdfLogoPromise = null; throw error; });
+        }
+        return pdfLogoPromise;
+    }
+
+    // Rasterise la fiche via SVG <foreignObject> : le navigateur applique lui-même
+    // les styles, les polices et le sens d'écriture (arabe RTL correctement façonné).
+    async function renderPdfSheetToCanvas(sheet) {
+        const [css, logoDataUrl] = await Promise.all([getPdfCss(), getPdfLogoDataUrl()]);
+        if (document.fonts && document.fonts.ready) {
+            try { await document.fonts.ready; } catch (e) { /* polices système */ }
+        }
+
+        const width = Math.ceil(sheet.offsetWidth);
+        const height = Math.ceil(sheet.offsetHeight);
+
+        const svgNS = "http://www.w3.org/2000/svg";
+        const xhtmlNS = "http://www.w3.org/1999/xhtml";
+
+        const svg = document.createElementNS(svgNS, "svg");
+        svg.setAttribute("xmlns", svgNS);
+        svg.setAttribute("width", String(width));
+        svg.setAttribute("height", String(height));
+        svg.setAttribute("viewBox", `0 0 ${width} ${height}`);
+
+        const foreignObject = document.createElementNS(svgNS, "foreignObject");
+        foreignObject.setAttribute("width", "100%");
+        foreignObject.setAttribute("height", "100%");
+
+        const root = document.createElementNS(xhtmlNS, "div");
+        root.setAttribute("dir", sheet.dir || "ltr");
+        root.setAttribute("style", `width:${width}px;background:#ffffff;font-family:"Segoe UI",Arial,sans-serif;`);
+
+        const style = document.createElementNS(xhtmlNS, "style");
+        style.textContent = css;
+        root.appendChild(style);
+
+        const clone = sheet.cloneNode(true);
+        clone.querySelectorAll("img").forEach((img) => { img.src = logoDataUrl; });
+        root.appendChild(clone);
+
+        foreignObject.appendChild(root);
+        svg.appendChild(foreignObject);
+
+        const serialized = new XMLSerializer().serializeToString(svg);
+        const url = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(serialized);
+
+        const image = new Image();
+        await new Promise((resolve, reject) => {
+            image.onload = resolve;
+            image.onerror = () => reject(new Error("Rasterisation du document impossible"));
+            image.src = url;
+        });
+
+        const scale = 2;
+        const canvas = document.createElement("canvas");
+        canvas.width = width * scale;
+        canvas.height = height * scale;
+        const ctx = canvas.getContext("2d");
+        ctx.fillStyle = "#ffffff";
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+        ctx.drawImage(image, 0, 0, canvas.width, canvas.height);
+        return canvas;
+    }
+
+    // Place le canvas dans un PDF A4 (marges 12/14 mm), sur plusieurs pages si besoin
+    function saveCanvasAsPdf(canvas, filename) {
+        const { jsPDF } = window.jspdf;
+        const pdf = new jsPDF({ unit: "mm", format: "a4", orientation: "portrait" });
+
+        const marginTop = 12, marginLeft = 12, marginRight = 12, marginBottom = 14;
+        const innerWidth = 210 - marginLeft - marginRight; // 186 mm
+        const innerHeight = 297 - marginTop - marginBottom; // 271 mm
+        const pxPerMm = canvas.width / innerWidth;
+        const maxSlicePx = Math.floor(innerHeight * pxPerMm);
+
+        let sourceY = 0;
+        let pageIndex = 0;
+        while (sourceY < canvas.height) {
+            const slicePx = Math.min(maxSlicePx, canvas.height - sourceY);
+            const slice = document.createElement("canvas");
+            slice.width = canvas.width;
+            slice.height = slicePx;
+            const sliceCtx = slice.getContext("2d");
+            sliceCtx.fillStyle = "#ffffff";
+            sliceCtx.fillRect(0, 0, slice.width, slice.height);
+            sliceCtx.drawImage(canvas, 0, sourceY, canvas.width, slicePx, 0, 0, canvas.width, slicePx);
+
+            if (pageIndex > 0) pdf.addPage();
+            pdf.addImage(
+                slice.toDataURL("image/jpeg", 0.98),
+                "JPEG",
+                marginLeft,
+                marginTop,
+                innerWidth,
+                slicePx / pxPerMm
+            );
+
+            sourceY += slicePx;
+            pageIndex += 1;
+        }
+
+        pdf.save(filename);
+    }
+
+    // Construit le document imprimable utilisé pour l'export PDF.
+    // Couleurs fixes (thème clair) pour un rendu identique en mode sombre.
+    function buildPdfSheet(item, docTitle) {
+        const sheet = document.createElement("div");
+        sheet.className = "pdf-sheet";
+        sheet.dir = document.documentElement.dir || "ltr";
+
+        // En-tête : logo + type d'élément
+        const header = document.createElement("div");
+        header.className = "pdf-header";
+
+        const logo = document.createElement("img");
+        logo.src = "assets/logo_groupe.png";
+        logo.alt = I18n.translate("app.name");
+        logo.className = "pdf-logo";
+        header.appendChild(logo);
+
+        const docType = document.createElement("span");
+        docType.className = "pdf-doc-type";
+        docType.textContent = I18n.translate("nav." + CONFIG.entity);
+        header.appendChild(docType);
+        sheet.appendChild(header);
+
+        // Titre de la fiche : nom de l'employé / libellé du département.
+        // Pour les congés, missions et absences, on reprend le nom de l'employé
+        // (la page affiche seulement « Voir détails » comme titre générique).
+        const genericTitle = I18n.translate("common.details");
+        const firstColumn = CONFIG.columns[0];
+        const heading = document.createElement("h1");
+        heading.className = "pdf-title";
+        heading.textContent = (!docTitle || docTitle === genericTitle) && firstColumn
+            ? getCellText(item, firstColumn)
+            : docTitle;
+        sheet.appendChild(heading);
+
+        // Lignes : libellé à gauche, valeur à droite
+        const rows = document.createElement("div");
+        rows.className = "pdf-rows";
+        CONFIG.columns.forEach((column) => {
+            const row = document.createElement("div");
+            row.className = "pdf-row";
+
+            const label = document.createElement("span");
+            label.className = "pdf-label";
+            label.textContent = I18n.translate(column.key);
+
+            const value = document.createElement("span");
+            value.className = "pdf-value";
+            if (column.list === "leaveStatus") {
+                const badge = document.createElement("span");
+                badge.className = "badge " + statusBadgeClass(getStatus(item));
+                badge.textContent = getCellText(item, column);
+                value.appendChild(badge);
+            } else {
+                value.textContent = getCellText(item, column);
+            }
+
+            row.appendChild(label);
+            row.appendChild(value);
+            rows.appendChild(row);
+        });
+        sheet.appendChild(rows);
+
+        // Pied de page : date de génération
+        const footer = document.createElement("div");
+        footer.className = "pdf-footer";
+        const date = new Intl.DateTimeFormat(I18n.getLang(), { dateStyle: "long" }).format(new Date());
+        footer.textContent = I18n.translate("common.generatedOn").replace("{date}", date);
+        sheet.appendChild(footer);
+
+        return sheet;
+    }
+
     // Affiche la fiche complète de l'élément dans #detailCard et branche les 4 boutons
     function renderDetail() {
         const id = Number(new URLSearchParams(window.location.search).get("id")); // récupère ?id=... en nombre
@@ -694,15 +901,37 @@ document.addEventListener("DOMContentLoaded", async () => {
             };
         }
 
-        // 2. Bouton Exporter PDF : capture #detailCard en PDF via html2pdf
+        // 2. Bouton Exporter PDF : génère un document A4 propre (thème clair) avec jsPDF
         const pdfBtn = document.getElementById("pdfBtn"); // récupère le bouton Exporter PDF
         if (pdfBtn) { // vérifie qu'il existe
-            pdfBtn.onclick = () => { // au clic sur Exporter PDF
-                if (typeof html2pdf === "undefined") { // la bibliothèque vient d'internet : absente si on est hors ligne
+            pdfBtn.onclick = async () => { // au clic sur Exporter PDF
+                if (!window.jspdf || typeof window.jspdf.jsPDF !== "function") { // la bibliothèque vient d'internet : absente si on est hors ligne
                     showMessage("common.pdfError", true);
                     return;
                 }
-                html2pdf().from(card).save(CONFIG.entity + "-" + id + ".pdf"); // génère et télécharge le PDF
+                if (pdfBtn.disabled) return; // évite les double-clics
+                pdfBtn.disabled = true;
+
+                const sheet = buildPdfSheet(item, title.textContent); // document dédié, indépendant du thème sombre
+                // Hôte invisible : n'affecte ni la mise en page ni la barre de défilement de la page
+                const host = document.createElement("div");
+                host.className = "pdf-sheet-host";
+                host.appendChild(sheet);
+                document.body.appendChild(host);
+
+                try {
+                    // 1. Rendu fidèle de la fiche (polices, couleurs, arabe RTL) dans un canvas
+                    const canvas = await renderPdfSheetToCanvas(sheet);
+
+                    // 2. Mise en page A4 et téléchargement du PDF
+                    saveCanvasAsPdf(canvas, CONFIG.entity + "-" + id + ".pdf");
+                } catch (error) {
+                    console.error("Erreur lors de l'export PDF :", error);
+                    showMessage("common.pdfError", true);
+                } finally {
+                    host.remove();
+                    pdfBtn.disabled = false;
+                }
             };
         }
 

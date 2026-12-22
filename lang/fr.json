@@ -43,7 +43,9 @@
     "deleteBlockedDepartment": "Suppression impossible : ce département contient encore des employés",
     "deleteBlockedEmployee": "Suppression impossible : cet employé a des congés, missions ou absences",
     "darkMode": "Mode sombre",
-    "lightMode": "Mode clair"
+    "lightMode": "Mode clair",
+    "generatedOn": "Généré le {date}",
+    "pdfError": "Impossible de générer le PDF"
   },
   "login": {
     "pageTitle": "Connexion - Gestion RH",
