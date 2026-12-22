@@ -55,11 +55,16 @@ document.addEventListener("DOMContentLoaded", async () => {
 
         updateThemeButton();
 
+        // Met à jour le libellé une fois les traductions chargées
+        I18n.ready.then(updateThemeButton);
+
         themeToggle.addEventListener("click", () => {
             document.body.classList.toggle("dark-mode");
             const isDark = document.body.classList.contains("dark-mode");
             localStorage.setItem("rh_theme", isDark ? "dark" : "light");
             updateThemeButton();
+            // Prévient les graphiques (dashboard) pour actualiser leurs couleurs
+            document.dispatchEvent(new CustomEvent("themeChanged"));
         });
 
         // Actualiser le bouton quand la langue change
@@ -161,6 +166,33 @@ document.addEventListener("DOMContentLoaded", async () => {
     // Ouvrir et fermer le menu (ordinateur et mobile)
     const menuToggle = document.getElementById("menuToggle");
     const sidebar = document.getElementById("sidebar");
+    const navbar = document.querySelector(".navbar");
+    const navbarBrand = document.querySelector(".navbar-brand");
+
+    // Vrai si la sidebar est actuellement ouverte
+    function isSidebarOpen() {
+        if (!sidebar) return false;
+        return window.innerWidth > 768
+            ? !document.body.classList.contains("collapsed")
+            : sidebar.classList.contains("active");
+    }
+
+    // Quand la sidebar est ouverte : logo + bouton ☰ en haut de la sidebar.
+    // Quand elle est fermée : ils restent dans la navbar comme avant.
+    function syncSidebarBrand() {
+        if (!sidebar || !navbar || !navbarBrand) return;
+
+        const open = isSidebarOpen();
+        const inSidebar = navbarBrand.classList.contains("in-sidebar");
+
+        if (open && !inSidebar) {
+            sidebar.insertBefore(navbarBrand, sidebar.firstChild);
+            navbarBrand.classList.add("in-sidebar");
+        } else if (!open && inSidebar) {
+            navbar.insertBefore(navbarBrand, navbar.firstChild);
+            navbarBrand.classList.remove("in-sidebar");
+        }
+    }
 
     if (menuToggle && sidebar) {
         menuToggle.addEventListener("click", () => {
@@ -169,14 +201,20 @@ document.addEventListener("DOMContentLoaded", async () => {
             } else {
                 sidebar.classList.toggle("active");
             }
+            syncSidebarBrand();
         });
 
         // Fermer le menu mobile quand on clique en dehors
         document.addEventListener("click", (event) => {
             if (!sidebar.contains(event.target) && !menuToggle.contains(event.target)) {
                 sidebar.classList.remove("active");
+                syncSidebarBrand();
             }
         });
+
+        // Garde le bon emplacement lors d'un changement de taille d'écran
+        window.addEventListener("resize", syncSidebarBrand);
+        syncSidebarBrand();
     }
 
     // Pagination : page affichée et nombre de lignes par page
@@ -968,14 +1006,23 @@ document.addEventListener("DOMContentLoaded", async () => {
         if (typeof Chart !== "undefined") {
             Chart.defaults.font.family = '"Segoe UI", system-ui, sans-serif';
             Chart.defaults.font.size = 12;
-            Chart.defaults.color = "#6B5B7B";
-            Chart.defaults.borderColor = "#ECE7EE";
-            Chart.defaults.plugins.tooltip.backgroundColor = "#4A2545";
             Chart.defaults.plugins.tooltip.padding = 10;
             Chart.defaults.plugins.tooltip.cornerRadius = 8;
             Chart.defaults.plugins.legend.labels.usePointStyle = true;
             Chart.defaults.plugins.legend.labels.boxWidth = 8;
         }
+
+        // Couleurs des graphiques adaptées au thème clair / sombre
+        function applyChartTheme() {
+            if (typeof Chart === "undefined") return;
+            const isDark = document.body.classList.contains("dark-mode");
+            Chart.defaults.color = isDark ? "#ede9fe" : "#6B5B7B";
+            Chart.defaults.borderColor = isDark ? "rgba(196, 181, 253, 0.22)" : "#ECE7EE";
+            Chart.defaults.plugins.tooltip.backgroundColor = isDark ? "#3b2064" : "#4A2545";
+            Chart.defaults.plugins.tooltip.titleColor = "#ffffff";
+            Chart.defaults.plugins.tooltip.bodyColor = "#ede9fe";
+        }
+        applyChartTheme();
 
         // Instances des 5 graphiques (pour faire .destroy() avant de recréer)
         let chartDept = null;
@@ -1147,6 +1194,10 @@ document.addEventListener("DOMContentLoaded", async () => {
         function renderCharts() {
             if (typeof Chart === "undefined") return;
 
+            applyChartTheme();
+            const isDark = document.body.classList.contains("dark-mode");
+            const segmentBorder = isDark ? "#1f1136" : "#FFFFFF";
+
             const period = document.getElementById("periodFilter")?.value || "all";
             const deptId = document.getElementById("categoryFilter")?.value || "";
             const data = getData();
@@ -1215,7 +1266,7 @@ document.addEventListener("DOMContentLoaded", async () => {
                             data: Object.values(countsGender),
                             backgroundColor: ["#4A2545", "#7A4A68"],
                             borderWidth: 2,
-                            borderColor: "#FFFFFF"
+                            borderColor: segmentBorder
                         }]
                     },
                     options: {
@@ -1240,7 +1291,7 @@ document.addEventListener("DOMContentLoaded", async () => {
                             data: Object.values(countsPos),
                             backgroundColor: PALETTE,
                             borderWidth: 2,
-                            borderColor: "#FFFFFF"
+                            borderColor: segmentBorder
                         }]
                     },
                     options: {
@@ -1343,6 +1394,9 @@ document.addEventListener("DOMContentLoaded", async () => {
             renderKPI();
             renderCharts();
         });
+
+        // Redessine les graphiques quand le mode sombre change
+        document.addEventListener("themeChanged", renderCharts);
     }
      
 });

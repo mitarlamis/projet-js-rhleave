@@ -511,6 +511,28 @@ body.redirect-page main {
     color: var(--primary-color);
 }
 
+/* Logo + bouton ☰ déplacés en haut de la sidebar ouverte */
+.navbar-brand.in-sidebar {
+    width: 100%;
+    justify-content: flex-start;
+    padding: 0 6px 16px;
+    margin-bottom: 10px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+}
+
+.navbar-brand.in-sidebar .menu-toggle {
+    color: #ede9fe;
+    background: rgba(255, 255, 255, 0.1);
+    border-color: rgba(255, 255, 255, 0.2);
+    box-shadow: none;
+}
+
+.navbar-brand.in-sidebar .menu-toggle:hover {
+    background: rgba(255, 255, 255, 0.18);
+}
+
+
+
 .navbar-logo {
     display: flex;
     align-items: center;
@@ -531,6 +553,7 @@ body.redirect-page main {
     gap: 10px;
     flex-wrap: wrap;
     justify-content: flex-end;
+    margin-inline-start: auto;
 }
 
 .navbar-user span {
@@ -1766,6 +1789,50 @@ body.dark-mode .login-card {
     border-color: var(--border-color);
 }
 
+/* Cartes KPI et graphiques : fond sombre + textes lisibles */
+body.dark-mode .kpi-card,
+body.dark-mode .chart-container {
+    background: var(--card-bg);
+    box-shadow: var(--shadow-sm);
+}
+
+body.dark-mode .kpi-card:hover {
+    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.5);
+}
+
+body.dark-mode .kpi-card h3 {
+    color: var(--text-muted);
+}
+
+body.dark-mode .chart-container h2,
+body.dark-mode .chart-container h3 {
+    color: var(--text-color);
+}
+
+/* Boutons d'action sur detail.html en mode sombre */
+body.dark-mode .detail-actions .btn-secondary {
+    color: #c4b5fd;
+    border-color: rgba(139, 92, 246, 0.35);
+}
+
+body.dark-mode .detail-actions .btn-primary {
+    color: #c4b5fd;
+    background: rgba(124, 58, 237, 0.16);
+    border-color: rgba(139, 92, 246, 0.4);
+}
+
+body.dark-mode .detail-actions .btn-danger {
+    color: #fda4af;
+    background: rgba(225, 29, 72, 0.14);
+    border-color: rgba(253, 164, 175, 0.35);
+}
+
+body.dark-mode .detail-actions .btn-success {
+    color: #6ee7b7;
+    background: rgba(4, 120, 87, 0.18);
+    border-color: rgba(110, 231, 183, 0.35);
+}
+
 body.dark-mode .demo-accounts {
     background-color: #241240;
 }
@@ -1779,6 +1846,9 @@ body.dark-mode .modal-content h3 {
 body.dark-mode .app-logo {
     filter: brightness(1.05);
 }
+
+/* Logo lisible sur la navbar sombre (sidebar fermée) */
+
 
 /* Icônes d'action en mode sombre : mêmes teintes, lisibles sur fond foncé */
 body.dark-mode .actions-cell .btn-secondary {
