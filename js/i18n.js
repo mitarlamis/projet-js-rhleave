@@ -4,7 +4,7 @@
 
    Points clés :
    - I18n.ready est une promesse : les pages font "await I18n.ready"
-     avant d'utiliser I18n.t() pour éviter d'afficher des clés brutes.
+     avant d'utiliser I18n.translate() pour éviter d'afficher des clés brutes.
    - changeLanguage() émet un événement "languageChanged" : chaque page
      s'y abonne pour redessiner son contenu généré en JS (tableaux, boutons…).
    - En cas d'échec de chargement d'une langue, on replie sur "fr".
@@ -185,6 +185,11 @@ I18n = (function () {
         // titres (data-i18n-title)
         document.querySelectorAll("[data-i18n-title]").forEach(el => {
             el.title = translate(el.getAttribute("data-i18n-title"));
+        });
+
+        // accessibilité : traduit aussi les attributs aria-label (data-i18n-aria-label)
+        document.querySelectorAll("[data-i18n-aria-label]").forEach(el => {
+            el.setAttribute("aria-label", translate(el.getAttribute("data-i18n-aria-label")));
         });
     }
 

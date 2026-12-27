@@ -38,7 +38,7 @@
     "exportPdf": "Exporter PDF",
     "unknown": "Inconnu",
     "invalidDates": "La date de fin doit être égale ou postérieure à la date de début",
-    "overlap": "Cette période chevauche un congé existant",
+    "overlap": "Cette période chevauche une autre période (congé, mission ou absence)",
     "duplicate": "Cette valeur existe déjà",
     "deleteBlockedDepartment": "Suppression impossible : ce département contient encore des employés",
     "deleteBlockedEmployee": "Suppression impossible : cet employé a des congés, missions ou absences",

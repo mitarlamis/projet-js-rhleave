@@ -37,7 +37,7 @@
     "exportPdf": "Export PDF",
     "unknown": "Unknown",
     "invalidDates": "Invalid dates",
-    "overlap": "Date overlap",
+    "overlap": "This period overlaps another period (leave, mission or absence)",
     "duplicate": "This item already exists",
     "deleteBlockedDepartment": "Cannot delete a department that has employees",
     "deleteBlockedEmployee": "Cannot delete this employee because related records exist",
@@ -114,7 +114,6 @@
     },
     "absenceType": {
       "sickness": "Sick leave",
-      "unjustified": "Unjustified absence",
       "exit_permission": "Permission to leave",
       "maternity": "Maternity",
       "marriage": "Marriage",
@@ -153,7 +152,6 @@
       "back_pain": "Back pain",
       "gastroenteritis": "Gastroenteritis",
       "flu": "Flu",
-      "unjustified_reason": "Missing justification",
       "fatigue": "Fatigue"
     },
     "departmentName": {

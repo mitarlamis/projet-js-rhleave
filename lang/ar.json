@@ -37,7 +37,7 @@
     "exportPdf": "تصدير PDF",
     "unknown": "غير معروف",
     "invalidDates": "يجب أن يكون تاريخ النهاية مساوياً أو بعد تاريخ البداية",
-    "overlap": "هذه الفترة تتداخل مع إجازة موجودة",
+    "overlap": "هذه الفترة تتداخل مع فترة أخرى (إجازة أو مهمة أو غياب)",
     "duplicate": "هذه القيمة موجودة بالفعل",
     "deleteBlockedDepartment": "لا يمكن الحذف: هذا القسم لا يزال يحتوي على موظفين",
     "deleteBlockedEmployee": "لا يمكن الحذف: هذا الموظف لديه إجازات أو مهام أو غيابات",
@@ -114,7 +114,6 @@
     },
     "absenceType": {
       "sickness": "مرض",
-      "unjustified": "غياب غير مبرر",
       "exit_permission": "إذن بالخروج",
       "maternity": "أمومة",
       "marriage": "زواج",
@@ -153,7 +152,6 @@
       "back_pain": "ألم الظهر",
       "gastroenteritis": "التهاب المعدة والأمعاء",
       "flu": "الإنفلونزا",
-      "unjustified_reason": "عدم تقديم مبرر",
       "fatigue": "إرهاق"
     },
     "departmentName": {

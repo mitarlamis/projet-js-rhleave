@@ -30,7 +30,8 @@ const CONFIG = {
     //traduis leurs titres avec les clés key
     // utilise la liste departmentStatus pour afficher et choisir le statut
     fields: [
-        { field: "label", key: "department.label", type: "text", min: 2 },
+        // unique: true interdit deux départements avec le même libellé (vérifié dans main.js)
+        { field: "label", key: "department.label", type: "text", min: 2, unique: true },
         { field: "status", key: "department.status", type: "select",
           list: "departmentStatus", options: ["actif", "inactif"] }
         //pour form
