@@ -18,5 +18,7 @@
   {"id":20,"idEmployee":4,"startDate":"2026-11-02","endDate":"2026-11-04","reason":"Naissance d'un enfant","type":"paternity","status":"approved"},
   {"id":21,"idEmployee":6,"startDate":"2026-11-10","endDate":"2026-11-12","reason":"Deces d'un parent","type":"bereavement","status":"pending"},
   {"id":22,"idEmployee":7,"startDate":"2026-12-07","endDate":"2026-12-10","reason":"Accident sur le lieu de travail","type":"work_accident","status":"approved"},
-  {"id":23,"idEmployee":8,"startDate":"2026-12-14","endDate":"2026-12-15","reason":"Formation JavaScript","type":"training","status":"rejected"}
+  {"id":23,"idEmployee":8,"startDate":"2026-12-14","endDate":"2026-12-15","reason":"Formation JavaScript","type":"training","status":"rejected"},
+  {"id":24,"idEmployee":1,"startDate":"2026-10-13","endDate":"2026-10-14","reason":"Grippe","type":"sickness","status":"pending"},
+  {"id":25,"idEmployee":1,"startDate":"2026-12-03","endDate":"2026-12-03","reason":"Rendez-vous medical","type":"exit_permission","status":"approved"}
 ]

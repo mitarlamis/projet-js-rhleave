@@ -10,5 +10,7 @@
   {"id": 9, "idEmployee": 13, "reason": "Workshop design", "destination": "Fes", "startDate": "2026-12-08", "endDate": "2026-12-11"},
   {"id": 10, "idEmployee": 16, "reason": "Negociation", "destination": "Agadir", "startDate": "2026-09-08", "endDate": "2026-09-10"},
   {"id": 11, "idEmployee": 10, "reason": "Conference tech", "destination": "Istanbul", "startDate": "2026-11-17", "endDate": "2026-11-21"},
-  {"id": 12, "idEmployee": 20, "reason": "Visite de site", "destination": "Berlin", "startDate": "2026-12-15", "endDate": "2026-12-18"}
+  {"id": 12, "idEmployee": 20, "reason": "Visite de site", "destination": "Berlin", "startDate": "2026-12-15", "endDate": "2026-12-18"},
+  {"id": 13, "idEmployee": 1, "reason": "Visite client", "destination": "Rabat", "startDate": "2026-10-20", "endDate": "2026-10-22"},
+  {"id": 14, "idEmployee": 1, "reason": "Salon professionnel", "destination": "Casablanca", "startDate": "2026-11-24", "endDate": "2026-11-26"}
 ]

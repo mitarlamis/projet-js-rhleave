@@ -1,12 +1,26 @@
-// Compte les congés déjà pris (approuvés) par le même employé sur la même année
+// Compte le nombre de jours de congés approuvés du même employé sur l'année
+function countLeaveDaysInYear(leave, year) {
+    const start = new Date(`${leave.startDate}T00:00:00Z`);
+    const end = new Date(`${leave.endDate || leave.startDate}T00:00:00Z`);
+    if (Number.isNaN(start.getTime()) || Number.isNaN(end.getTime()) || end < start) return 0;
+
+    // Ne compter que la partie de la période comprise dans l'année demandée
+    const firstDay = new Date(Date.UTC(year, 0, 1));
+    const lastDay = new Date(Date.UTC(year, 11, 31));
+    const from = start < firstDay ? firstDay : start;
+    const to = end > lastDay ? lastDay : end;
+    if (from > to) return 0;
+
+    // +1 pour inclure le premier et le dernier jour
+    return Math.round((to - from) / (1000 * 60 * 60 * 24)) + 1;
+}
+
 function countLeavesTakenThisYear(item) {
-    const year = String(item.startDate || "").slice(0, 4); // ex : "2026-09-22" -> "2026"
-    if (!year) return 0;
-    return storage.getAll("leave").filter((leave) =>
-        leave.idEmployee === item.idEmployee &&
-        leave.status === "approved" &&
-        String(leave.startDate || "").slice(0, 4) === year
-    ).length;
+    const year = Number(String(item.startDate || "").slice(0, 4)); // ex : "2026-09-22" -> 2026
+    if (!Number.isInteger(year) || year < 1) return 0;
+    return storage.getAll("leave")
+        .filter((leave) => leave.idEmployee === item.idEmployee && leave.status === "approved")
+        .reduce((total, leave) => total + countLeaveDaysInYear(leave, year), 0);
 }
 
 const CONFIG = {
@@ -18,7 +32,7 @@ const CONFIG = {
         { field: "startDate", key: "leave.startDate" },
         { field: "endDate", key: "leave.endDate" },
         { field: "status", key: "leave.status", list: "leaveStatus" },
-        // Colonne calculée : nombre de congés approuvés du même employé pour la même année
+        // Colonne calculée : nombre de jours de congés approuvés du même employé pour l'année
         { field: "takenThisYear", key: "leave.takenThisYear", value: countLeavesTakenThisYear }
     ],
 
