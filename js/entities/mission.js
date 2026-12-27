@@ -10,9 +10,11 @@ const CONFIG = {
         { field: "endDate", key: "mission.endDate" }
     ],
 
-    // Listes déroulantes de filtre au-dessus du tableau
+    // Listes déroulantes de filtre au-dessus du tableau (au moins 2 filtres par entité)
     filters: [
-        { field: "idEmployee", key: "mission.employee", ref: "employee" }
+        { field: "idEmployee", key: "mission.employee", ref: "employee" },
+        // Second filtre : destination (options dynamiques construites depuis les missions, sans traduction des villes)
+        { field: "destination", key: "mission.destination", distinct: true }
     ],
 
     // Champs du formulaire d'ajout / modification
