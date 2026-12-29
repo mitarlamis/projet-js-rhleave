@@ -1,0 +1,111 @@
+LICENCES DES BIBLIOTHEQUES TIERCES
+========================================================================
+
+1. Chart.js 4.4.1
+Source        : https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js
+Fichier local : js/vendor/chart.umd.min.js
+Licence       : MIT
+
+The MIT License (MIT)
+
+Copyright (c) 2014-2022 Chart.js Contributors
+
+Permission is hereby granted, free of charge, to any person obtaining a copy of this software and associated documentation files (the "Software"), to deal in the Software without restriction, including without limitation the rights to use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of the Software, and to permit persons to whom the Software is furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
+
+========================================================================
+
+2. jsPDF 2.5.1
+Source        : https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js
+Fichier local : js/vendor/jspdf.umd.min.js (commentaires retires pour respecter la regle du projet)
+Licence       : MIT (avec composants tiers inclus ci-dessous)
+Build         : Version 2.5.1 (2022-01-28T15:37:57.789Z, CommitID 00000000)
+
+Copyright (c) 2010-2021 James Hall <james@parall.ax>, https://github.com/MrRio/jsPDF
+              2015-2021 yWorks GmbH, https://www.yworks.com/
+              2015-2021 Lukas Holländer <lukas.hollaender@yworks.com>, https://github.com/HackbrettXXX
+              2016-2018 Aras Abbasi <aras.abbasi@gmail.com>
+              2010 Aaron Spike, https://github.com/acspike
+              2012 Willow Systems Corporation, https://github.com/willowsystems
+              2012 Pablo Hess, https://github.com/pablohess
+              2012 Florian Jenett, https://github.com/fjenett
+              2013 Warren Weckesser, https://github.com/warrenweckesser
+              2013 Youssef Beddad, https://github.com/lifof
+              2013 Lee Driscoll, https://github.com/lsdriscoll
+              2013 Stefan Slonevskiy, https://github.com/stefslon
+              2013 Jeremy Morel, https://github.com/jmorel
+              2013 Christoph Hartmann, https://github.com/chris-rock
+              2014 Juan Pablo Gaviria, https://github.com/juanpgaviria
+              2014 James Makes, https://github.com/dollaruw
+              2014 Diego Casorran, https://github.com/diegocr
+              2014 Steven Spungin, https://github.com/Flamenco
+              2014 Kenneth Glassey, https://github.com/Gavvers
+
+Contributors: siefkenj, ahwolf, rickygu, Midnith, saintclair, eaparango, kim3er, mfo, alnorth, Flamenco
+
+Permission is hereby granted, free of charge, to any person obtaining a copy of this software and associated documentation files (the "Software"), to deal in the Software without restriction, including without limitation the rights to use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of the Software, and to permit persons to whom the Software is furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
+
+------------------------------------------------------------------------
+Composants et plugins tiers inclus dans jsPDF 2.5.1 :
+------------------------------------------------------------------------
+
+[RGB Color Parser]
+Author  : Stoyan Stefanov <sstoo@gmail.com>
+Source  : http://www.phpied.com/rgb-color-parser-in-javascript/
+Licence : "Use it if you like it"
+
+[MD5]
+Author      : Joseph Myers (http://www.myersdaily.org/joseph/javascript/md5.js)
+Modified by : Owen Leong
+Licence     : Joseph Myers does not specify a particular license for his work.
+
+[FPDF]
+Reference : http://www.fpdf.org/en/script/script37.php
+Licence   : Permissive license — no usage restriction. You may embed it freely in your application (commercial or not), with or without modifications.
+
+[PDF Encryption / Security]
+Author     : Owen Leong (@owenl131), 15 Oct 2020
+References : https://www.cs.cmu.edu/~dst/Adobe/Gallery/anon21jul01-pdf-encryption.txt
+             https://github.com/foliojs/pdfkit/blob/master/lib/security.js
+             http://www.fpdf.org/en/script/script37.php
+Licence    : MIT (http://opensource.org/licenses/mit-license)
+
+[omggif — GIF 89a encoder and decoder]
+Copyright (c) 2013 Dean McNamee <dean@gmail.com>
+Source  : https://github.com/deanm/omggif
+Licence : MIT (texte complet ci-dessus)
+
+[Adobe Systems Incorporated]
+Copyright (c) 2008, Adobe Systems Incorporated. All rights reserved.
+Licence : BSD 3-Clause
+
+Redistribution and use in source and binary forms, with or without modification, are permitted provided that the following conditions are met:
+- Redistributions of source code must retain the above copyright notice, this list of conditions and the following disclaimer.
+- Redistributions in binary form must reproduce the above copyright notice, this list of conditions and the following disclaimer in the documentation and/or other materials provided with the distribution.
+- Neither the name of Adobe Systems Incorporated nor the names of its contributors may be used to endorse or promote products derived from this software without specific prior written permission.
+
+THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS IS" AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE IMPLIED WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE COPYRIGHT OWNER OR CONTRIBUTORS BE LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES (INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES; LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+
+[WebPRiffParser]
+Copyright (c) 2017 Dominik Homberger (dominikhlbg@gmail.com)
+Source  : https://webpjs.appspot.com
+Licence : MIT (texte complet ci-dessus)
+
+[Autres plugins et contributions sous licence MIT]
+- Copyright (c) 2013 Youssef Beddad <youssef.beddad@gmail.com>
+- Copyright (c) 2013 Eduardo Menezes de Morais <eduardo.morais@usp.br>
+- Copyright (c) 2014 Steven Spungin (TwelveTone LLC) <steven@twelvetone.tv>
+- Copyright (c) 2014 James Robb (https://github.com/jamesbrobb)
+- Copyright (c) 2014, 2017, 2018, 2019 Aras Abbasi <aras.abbasi@gmail.com> (inclus : filters plugin, fileloading plugin)
+- Copyright (c) 2016 Jussi Utunen <u-jussi@suomi24.fi> (jsPDF XMP metadata plugin)
+- Copyright (c) 2021 Antti Palola (https://github.com/Pantura)
+- jsPDF Autoprint Plugin (MIT)
+- jsPDF virtual FileSystem functionality (MIT)
+- Unicode Bidi Engine based on the work of Alex Shensis (@asthensis) (MIT)

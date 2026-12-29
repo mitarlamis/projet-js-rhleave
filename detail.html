@@ -62,7 +62,8 @@
                         <button type="button" class="btn btn-sm btn-secondary" id="backBtn" data-i18n-title="common.back" data-i18n-aria-label="common.back" title="Retour" aria-label="Retour">
                             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="19" y1="12" x2="5" y2="12"></line><polyline points="12 19 5 12 12 5"></polyline></svg>
                         </button>
-                        <button type="button" class="btn btn-sm btn-secondary" id="pdfBtn" data-i18n-title="common.exportPdf" title="Exporter PDF">PDF</button>
+                        <!-- Texte visible du bouton PDF : "Exporter PDF" (traduit via common.exportPdf) au lieu de "PDF" seul -->
+                        <button type="button" class="btn btn-sm btn-secondary" id="pdfBtn" data-i18n="common.exportPdf" data-i18n-title="common.exportPdf" title="Exporter PDF">Exporter PDF</button>
                         <!-- Approuver / Refuser : visibles seulement pour l'admin et si le statut est "en attente" -->
                         <button type="button" class="btn btn-sm btn-success" id="approveBtn" data-i18n-title="leave.approve" data-i18n-aria-label="leave.approve" title="Approuver" aria-label="Approuver">
                             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>
@@ -100,7 +101,8 @@
         </div>
     </div>
 
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <!-- jsPDF 2.5.1 hébergé localement pour que l'export PDF fonctionne hors ligne -->
+    <script src="js/vendor/jspdf.umd.min.js"></script>
     <script src="js/i18n.js"></script>
     <script src="js/storage.js"></script>
     <script src="js/main.js"></script>

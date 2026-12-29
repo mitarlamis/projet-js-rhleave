@@ -118,7 +118,14 @@ document.addEventListener("DOMContentLoaded", async () => {
         userAvatar.textContent = session.email.charAt(0).toUpperCase();
     }
     if (userRoleLabel) {
-        userRoleLabel.textContent = session.role === "admin" ? "Admin" : "Mon profil";
+        // Libellé traduit ("Mon profil" / "Profile" / "ملفي الشخصي" et "Admin" / "Administrator" / "المسؤول")
+        // au lieu d'un texte français codé en dur
+        const updateUserRoleLabel = () => {
+            userRoleLabel.textContent = I18n.translate(session.role === "admin" ? "nav.admin" : "nav.profile");
+        };
+        // Première application dès que les traductions sont chargées, puis à chaque changement de langue
+        I18n.ready.then(updateUserRoleLabel);
+        document.addEventListener("languageChanged", updateUserRoleLabel);
     }
     if (userProfileBtn) {
         if (session.role === "user" && session.idEmployee) {
@@ -249,11 +256,12 @@ document.addEventListener("DOMContentLoaded", async () => {
         return CONFIG.columns.filter((c) => !(session.role === "user" && c.field === "idEmployee"));
     }
 
-    // Statut d'un élément : les anciennes absences sans statut sont "en attente"
+    // Statut d'un élément : les anciennes absences et demandes de congé sans statut sont "en attente"
     function getStatus(item) {
         if (!item) return "";
         if (item.status) return item.status;
-        return CONFIG.entity === "absence" ? "pending" : "";
+        // Repli "pending" aussi pour les congés : un congé sans statut reste ainsi modifiable par l'employé
+        return (CONFIG.entity === "absence" || CONFIG.entity === "leave") ? "pending" : "";
     }
 
     // Classe CSS du badge de statut : vert (approuvé), orange (en attente), rouge (refusé)
@@ -272,17 +280,18 @@ document.addEventListener("DOMContentLoaded", async () => {
 
     // Vrai si la session peut modifier ou supprimer cet élément
     // Admin : jamais pour les congés et absences (il peut seulement consulter et approuver / refuser)
-    // Utilisateur : ses congés en attente et ses absences
+    // Utilisateur : uniquement ses congés et absences encore en attente
     function canModify(item) {
         if (!item) return false;
         if (session.role === "admin") {
             if (CONFIG.entity === "leave" || CONFIG.entity === "absence") return false;
             return true;
         }
-        return item.idEmployee === session.idEmployee && (
-            (CONFIG.entity === "leave" && item.status === "pending") ||
-            CONFIG.entity === "absence"
-        );
+        // Une absence déjà approuvée ou refusée ne doit plus être modifiable par l'employé
+        // (comme pour les congés) : getStatus() gère aussi les éléments sans statut, considérés "pending"
+        return item.idEmployee === session.idEmployee &&
+            (CONFIG.entity === "leave" || CONFIG.entity === "absence") &&
+            getStatus(item) === "pending";
     }
 
     // Construit les listes déroulantes de filtre dans #filtersBar
@@ -306,6 +315,28 @@ document.addEventListener("DOMContentLoaded", async () => {
             if (filter.ref) {
                 storage.getAll(filter.ref).forEach((linked) => {
                     select.appendChild(new Option(getLinkedLabel(linked), linked.id));
+                });
+            } else if (filter.distinct) {
+                // Filtre dynamique : une option par valeur différente présente dans les données
+                // (ex. destinations des missions), triées alphabétiquement
+                // Pour un employé, on ne propose que les valeurs de ses propres éléments
+                const sourceItems = session.role === "user"
+                    ? storage.getAll(CONFIG.entity).filter((item) => item.idEmployee === session.idEmployee)
+                    : storage.getAll(CONFIG.entity);
+                const values = [...new Set(
+                    sourceItems
+                        .map((item) => String(item[filter.field] ?? "").trim())
+                        .filter(Boolean)
+                )].sort((a, b) => a.localeCompare(b));
+                values.forEach((value) => {
+                    let label = value;
+                    if (filter.list) {
+                        // Traduit la valeur si elle existe dans la liste (ex. missionDestination) ; sinon garde la valeur brute
+                        const key = `lists.${filter.list}.${value}`;
+                        const translated = I18n.translate(key);
+                        if (translated !== key) label = translated;
+                    }
+                    select.appendChild(new Option(label, value));
                 });
             } else {
                 filter.options.forEach((code) => {
@@ -337,7 +368,9 @@ document.addEventListener("DOMContentLoaded", async () => {
                 if (filter.test) {
                     return filter.test(item, select.value);
                 }
-                return String(item[filter.field]) === select.value;
+                // Pour le filtre Statut, utiliser le statut réel (getStatus) afin d'inclure les anciennes absences/congés sans statut
+                const filterValue = filter.field === "status" ? getStatus(item) : item[filter.field];
+                return String(filterValue) === select.value;
             });
             if (!matchFilters) return false;
 
@@ -626,7 +659,20 @@ document.addEventListener("DOMContentLoaded", async () => {
         return new Promise((resolve) => { // attend que le script soit complètement chargé avant de continuer
             const script = document.createElement("script"); // crée une balise <script>
             script.src = "js/entities/" + entity + ".js"; // définit le chemin du fichier de configuration
-            script.onload = () => resolve(true); // CONFIG est disponible : true
+            script.onload = () => { // le script est chargé : vérifier que la configuration CONFIG existe vraiment
+                let loaded = false;
+                try {
+                    loaded = typeof CONFIG !== "undefined";
+                } catch (e) {
+                    loaded = false;
+                }
+                if (!loaded) { // script chargé mais sans CONFIG valide : retour au tableau de bord
+                    window.location.replace("dashboard.html");
+                    resolve(false);
+                    return;
+                }
+                resolve(true); // CONFIG est disponible : true
+            };
             script.onerror = () => { // sans ce gestionnaire la Promise ne se terminerait jamais si le fichier n'existe pas
                 window.location.replace("dashboard.html");
                 resolve(false);
@@ -969,8 +1015,17 @@ document.addEventListener("DOMContentLoaded", async () => {
             } else {
                 deleteBtn.onclick = async () => { // au clic sur Supprimer
                     if (!canModify(item)) return; // refuse si l'élément n'est plus modifiable
+                    // Refuse la suppression d'un département ou d'un employé encore lié à d'autres données
+                    const blockedKey = deleteBlockedKey(item);
+                    if (blockedKey) {
+                        showMessage(blockedKey, true);
+                        return;
+                    }
                     if (!(await askConfirm("common.deleteConfirm"))) return; // attend la confirmation utilisateur
-                    if (!storage.remove(CONFIG.entity, id)) return; // supprime l'élément du localStorage
+                    if (!storage.remove(CONFIG.entity, id)) { // supprime l'élément du localStorage
+                        showMessage("common.saveError", true); // message d'erreur si la suppression échoue
+                        return;
+                    }
                     showMessage("common.deleted"); // affiche la notification de suppression
                     setTimeout(() => { // attend 1 seconde pour laisser lire le message
                         window.location.href = CONFIG.entity + ".html"; // renvoie vers la liste
@@ -998,11 +1053,36 @@ document.addEventListener("DOMContentLoaded", async () => {
         if (item && canModify(item)) openForm(item); // refuse si l'utilisateur n'en a pas le droit
     }
 
+    // Vérifie les dépendances avant suppression :
+    // un département qui contient des employés et un employé qui a des congés/missions/absences ne peuvent pas être supprimés
+    function deleteBlockedKey(item) {
+        if (!item) return "";
+        if (CONFIG.entity === "department" &&
+            storage.getAll("employee").some((employee) => employee.idDepartment === item.id)) {
+            return "common.deleteBlockedDepartment";
+        }
+        if (CONFIG.entity === "employee" &&
+            ["leave", "mission", "absence"].some((entity) =>
+                storage.getAll(entity).some((record) => record.idEmployee === item.id))) {
+            return "common.deleteBlockedEmployee";
+        }
+        return "";
+    }
+
     // bouton Supprimer : demande confirmation, supprime et recharge le tableau
     async function Delete(id) {
-        if (!canModify(storage.getById(CONFIG.entity, Number(id)))) return; // refuse si l'utilisateur n'en a pas le droit
+        const item = storage.getById(CONFIG.entity, Number(id));
+        if (!canModify(item)) return; // refuse si l'utilisateur n'en a pas le droit
+        const blockedKey = deleteBlockedKey(item); // contrôle les données liées avant de demander confirmation
+        if (blockedKey) {
+            showMessage(blockedKey, true);
+            return;
+        }
         if (!(await askConfirm("common.deleteConfirm"))) return;
-        if (!storage.remove(CONFIG.entity, Number(id))) return;
+        if (!storage.remove(CONFIG.entity, Number(id))) { // la suppression a échoué : afficher l'erreur
+            showMessage("common.saveError", true);
+            return;
+        }
         Tables();
         showMessage("common.deleted");
     }
@@ -1137,11 +1217,45 @@ document.addEventListener("DOMContentLoaded", async () => {
             message = I18n.translate("common.minLength").replace("{min}", field.min);
         } else if (field.pattern && !field.pattern.test(value)) {
             message = I18n.translate(field.patternKey);
+        } else if (field.unique && isDuplicateValue(field, value, editingId)) {
+            // Valeur déjà utilisée par un autre élément (téléphone, email, CNIE, libellé...)
+            message = I18n.translate("common.duplicate");
         }
 
         error.textContent = message;
         input.classList.toggle("error", message !== "");
         return message === "";
+    }
+
+    // Vrai si la valeur d'un champ "unique" existe déjà dans l'entité,
+    // en ignorant l'élément en cours de modification (excludeId)
+    function isDuplicateValue(field, value, excludeId) {
+        if (!field.unique || !value) return false;
+        const normalized = value.toLowerCase(); // comparaison insensible à la casse
+        return storage.getAll(CONFIG.entity).some((item) =>
+            item.id !== excludeId && String(item[field.field] ?? "").trim().toLowerCase() === normalized
+        );
+    }
+
+    // Contrôle la cohérence des dates et le chevauchement des périodes (congé, mission, absence)
+    // pour un même employé, en ignorant les enregistrements refusés et l'élément en cours de modification
+    function validatePeriod(data, excludeId) {
+        const start = data.startDate;
+        const end = data.endDate;
+        // La date de fin ne peut pas précéder la date de début
+        if (start && end && end < start) return { field: "endDate", key: "common.invalidDates" };
+        // Contrôle de chevauchement uniquement pour les entités datées et les demandes non refusées
+        if (data.status === "rejected" || !start || !end || !["leave", "mission", "absence"].includes(CONFIG.entity)) return null;
+        const periodEntities = ["leave", "mission", "absence"]; // les trois types de périodes qui ne doivent pas se chevaucher
+        const overlap = periodEntities.some((entity) =>
+            storage.getAll(entity).some((item) => {
+                if (entity === CONFIG.entity && item.id === excludeId) return false; // ignorer l'élément modifié
+                if (item.status === "rejected") return false; // une période refusée ne bloque pas une nouvelle demande
+                if (Number(item.idEmployee) !== Number(data.idEmployee)) return false; // contrôle par employé
+                return item.startDate && item.endDate && start <= item.endDate && item.startDate <= end; // intervalles inclusifs
+            })
+        );
+        return overlap ? { field: "endDate", key: "common.overlap" } : null;
     }
 
     if (modal && form) {
@@ -1162,7 +1276,6 @@ document.addEventListener("DOMContentLoaded", async () => {
                 const value = input.value.trim();
                 data[field.field] = field.ref ? Number(value) : value;
             });
-            if (!isValid) return;
 
             if (session.role === "user") {
                 data.idEmployee = session.idEmployee;
@@ -1171,6 +1284,23 @@ document.addEventListener("DOMContentLoaded", async () => {
                     data.status = "pending";
                 }
             }
+
+            // Contrôle des dates et des chevauchements après avoir complété l'employé et le statut
+            // (nécessaire pour les demandes créées par un utilisateur)
+            if (isValid) {
+                const periodError = validatePeriod(data, editingId);
+                if (periodError) {
+                    const input = form.elements[periodError.field];
+                    if (input) {
+                        const error = input.nextElementSibling;
+                        error.textContent = I18n.translate(periodError.key);
+                        input.classList.add("error");
+                        input.focus(); // place le curseur sur le champ en erreur (date de fin)
+                    }
+                    isValid = false;
+                }
+            }
+            if (!isValid) return;
 
             const isNew = editingId === null;
             const result = isNew ? storage.add(CONFIG.entity, data) : storage.update(CONFIG.entity, editingId, data);
@@ -1282,7 +1412,11 @@ document.addEventListener("DOMContentLoaded", async () => {
                 const rawDate = item[dateField];
                 if (!rawDate) return true;
 
-                const d = new Date(rawDate);
+                // Les dates "AAAA-MM-JJ" sont créées en heure locale pour éviter un décalage d'un jour
+                const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(rawDate));
+                const d = match
+                    ? new Date(Number(match[1]), Number(match[2]) - 1, Number(match[3]))
+                    : new Date(rawDate);
                 if (Number.isNaN(d.getTime())) return true;
                 const itemDay = new Date(d.getFullYear(), d.getMonth(), d.getDate());
 
@@ -1352,10 +1486,10 @@ document.addEventListener("DOMContentLoaded", async () => {
                 deptId ? data.missions.filter((m) => empIds.has(m.idEmployee)) : data.missions,
                 period
             );
+            // Les absences utilisent le champ "startDate" (comme les congés), pas un champ "date"
             const absences = filterByPeriod(
                 deptId ? data.absences.filter((a) => empIds.has(a.idEmployee)) : data.absences,
-                period,
-                "date"
+                period
             );
 
             const kpis = [
@@ -1440,10 +1574,10 @@ document.addEventListener("DOMContentLoaded", async () => {
                 deptId ? data.leaves.filter((l) => empIds.has(l.idEmployee)) : data.leaves,
                 period
             );
+            // Les absences utilisent le champ "startDate" (comme les congés), pas un champ "date"
             const absences = filterByPeriod(
                 deptId ? data.absences.filter((a) => empIds.has(a.idEmployee)) : data.absences,
-                period,
-                "date"
+                period
             );
 
             // 1. Barres : Employés par département (#chartDept)
